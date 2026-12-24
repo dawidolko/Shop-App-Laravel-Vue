@@ -1,48 +1,320 @@
-# Shop App
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=WTi2i2wHPt0"><img src="docs/readme/banner.webp" alt="Shop App: products from the catalogue of the shop" width="100%"></a>
+</p>
 
-> 🛒 **A basket that survives the browser** — a Laravel API and a Vue 3 storefront where the cart lives against the account, not in local storage
+# Shop-App-Laravel-Vue
 
-**Shop App** is a full-stack shop. Vue 3 renders the storefront — catalogue, categories, brands, product pages, basket and checkout — and Laravel 11 serves it over a JSON API secured with Sanctum. The basket is a table in the database, tied to the signed-in user, so it is still there on the next device and the next day.
+> 🚀 **Modern E-Commerce Shop Application** - An online store with a Laravel API, a Vue.js frontend, and W3.CSS styling
 
-Checkout is not a single button: it collects shipping, invoice and payment details into their own tables and turns the basket into a purchase, which the account area can then list.
-
-![Laravel](https://img.shields.io/badge/Laravel-11-FF2D20?logo=laravel&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vuedotjs&logoColor=white)
 ![Pinia](https://img.shields.io/badge/Pinia-2-FFD859?logo=vuedotjs&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5-444444?logo=vite&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
----
+**Video:** [youtube.com/watch?v=WTi2i2wHPt0](https://www.youtube.com/watch?v=WTi2i2wHPt0) · **Documentation:** [PDF](docs/Documentation.pdf) · [DOCX](docs/Documentation.docx)
 
-## 🎯 Key Features
+## 📋 Description
 
-- **The basket is a table, not browser state** — `user_product` ties a line to an account, so closing the tab, switching machine or signing in elsewhere finds the same basket.
-- **Checkout writes the paperwork** — shipping details, invoice details and payment details each land in their own table, and the basket becomes a `Purchase` the account area can list.
-- **Browse by category or by brand** — the API exposes both, and the brand list is scoped to the category you are in rather than being one flat list.
-- **Search over the catalogue** — a dedicated endpoint, so the front end never filters a full product list in the browser.
-- **Token authentication** — Sanctum issues the token, Pinia holds the session, and every protected route sits behind `auth:sanctum`.
-- **Contact and newsletter go somewhere** — both forms write to their own tables instead of sending mail into the void.
-- **Routing that covers the edges** — help, support, about and a 404 view are part of the router, not afterthoughts.
+Welcome to the **Shop App** repository! This full-stack e-commerce application serves product data from its own Laravel API and displays them in a modern, user-friendly interface. (The first version read the products from an external mock API; the same data now comes from the database seeder.) Built with a powerful Laravel backend and dynamic Vue.js frontend, this project demonstrates professional web development practices for building scalable online stores.
 
----
+The application features product listing, detailed product pages, shopping cart functionality, checkout, user accounts, and seamless navigation using Vue Router. Styled with the W3.CSS Clothing Store template, this project showcases best practices in API integration, state management, and responsive design implementation.
 
-## 🧩 API Endpoints
+## 📁 Repository Structure
+
+```
+Shop-App-Laravel-Vue/
+├── 📁 backend/                       # Laravel backend application
+│   ├── 📁 app/
+│   │   ├── 🎮 Http/
+│   │   │   ├── Controllers/          # Product, Cart, Checkout, Purchase, Auth, Subscribe, Contact
+│   │   │   └── Requests/             # Validation of the requests
+│   │   ├── 📦 Models/                # Eloquent models
+│   │   └── 🔧 Policies/              # Access to the cart
+│   ├── 📁 config/                    # Configuration files
+│   ├── 📁 database/
+│   │   ├── 🌱 seeders/               # Database seeders (products, users)
+│   │   └── 🔄 migrations/            # Database migrations
+│   ├── 📁 routes/
+│   │   ├── 🌐 web.php                # Web routes
+│   │   ├── 🔌 api.php                # API endpoints
+│   │   └── ⚙️ console.php            # Console commands
+│   ├── 📁 public/                    # Public assets
+│   ├── 📁 resources/                 # Views and assets
+│   ├── 📁 storage/                   # Application storage, product images
+│   ├── 📁 tests/                     # Unit and feature tests
+│   ├── ⚙️ .env.example               # Environment template
+│   ├── 🎯 artisan                    # Laravel CLI
+│   ├── 📦 composer.json              # PHP dependencies
+│   ├── 🔧 vite.config.js             # Vite configuration
+│   ├── 🔧 start.sh                   # Linux/macOS startup script
+│   ├── 🔧 start.bat                  # Windows startup script
+│   └── 📖 README.md                  # Backend documentation
+├── 📁 frontend/                      # Vue.js frontend application
+│   ├── 📁 src/
+│   │   ├── ⚛️ layouts/               # Navbar, Sidebar, MainSection, Footer
+│   │   ├── 📄 views/                 # Page views, Auth/ with the account pages
+│   │   ├── 🗂️ stores/                # Pinia state management
+│   │   ├── 🔀 router/                # Vue Router configuration
+│   │   ├── 🎨 assets/                # Images and styles
+│   │   ├── 💻 App.vue                # Main Vue component
+│   │   └── 🚀 main.js                # Vue entry point
+│   ├── 📄 index.html                 # Main HTML file
+│   ├── 📦 package.json               # Node.js dependencies
+│   ├── 🔧 vite.config.js             # Vite configuration
+│   ├── 🎨 tailwind.config.js         # Tailwind CSS config
+│   ├── 🔧 start.sh                   # Linux/macOS startup script
+│   ├── 🔧 start.bat                  # Windows startup script
+│   └── 📖 README.md                  # Frontend documentation
+├── 📁 docs/                          # Project documentation
+├── 📁 database/                      # ERD diagram, migrations and SQL dump
+├── 📁 .tools/docker/                 # Docker setup
+├── 📦 archive.sh, archive.bat        # Project archiving scripts
+├── 📝 CHANGELOG                      # Version history
+└── 📖 README.md                      # Main project documentation
+```
+
+## 🚀 Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/dawidolko/Shop-App-Laravel-Vue.git
+cd Shop-App-Laravel-Vue
+```
+
+### 2. Backend Setup (Laravel)
+
+#### Navigate to Backend Directory:
+
+```bash
+cd backend
+```
+
+#### Linux/macOS:
+
+```bash
+bash start.sh
+```
+
+#### Windows:
+
+```bash
+start.bat
+```
+
+#### Manual Setup:
+
+```bash
+# Install PHP dependencies
+composer install
+
+# Create environment file
+cp .env.example .env
+
+# Generate application key
+php artisan key:generate
+
+# Configure database in .env file
+
+# Link the storage directory (product images)
+php artisan storage:link
+
+# Run database migrations
+php artisan migrate
+
+# Seed database: fills the shop with products and sample users
+php artisan db:seed
+```
+
+The startup scripts do all of this in one step; they expect XAMPP in its default location. The sample accounts are in `backend/database/seeders`.
+
+### 3. Frontend Setup (Vue.js)
+
+#### Navigate to Frontend Directory:
+
+```bash
+cd ../frontend
+```
+
+#### Linux/macOS:
+
+```bash
+bash start.sh
+```
+
+#### Windows:
+
+```bash
+start.bat
+```
+
+#### Manual Setup:
+
+```bash
+# Install Node.js dependencies
+npm install
+```
+
+### 4. Start the Application
+
+#### Start Laravel Backend:
+
+```bash
+cd backend
+php artisan serve
+```
+
+- Backend API runs at [http://localhost:8000](http://localhost:8000)
+
+#### Start Vue Frontend:
+
+```bash
+cd frontend
+npm run dev
+```
+
+- Frontend application runs at [http://localhost:5173](http://localhost:5173) (or the port shown in terminal)
+
+A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on 8080) is described in [.tools/docker](.tools/docker/README.md).
+
+## ⚙️ System Requirements
+
+### **Essential Tools:**
+
+- **PHP** (version 8.2 or higher)
+- **Composer** for PHP dependency management
+- **Node.js** (version 18 or higher)
+- **npm** or **yarn** for JavaScript packages
+- **MySQL** or compatible database system
+- **Git** for version control
+
+### **Development Environment:**
+
+- **Laravel** 12 (installed by Composer)
+- **Vue.js 3** with Composition API
+- **Vite** for fast development and building
+- **Code Editor** (VS Code, PhpStorm, WebStorm)
+- **API Testing Tool** (Postman, Insomnia)
+
+### **External Services:**
+
+- None at run time. The product data originally came from a mock API at [run.mocky.io](https://run.mocky.io/v3/3266bd9d-30b5-4ace-bc63-71e411028060); it is now in `ProductsTableSeeder.php`
+
+### **Recommended Extensions:**
+
+- **Volar** for Vue 3 support in VS Code
+- **Laravel** and **PHP** IntelliSense
+- **Vue DevTools** browser extension
+- **ESLint** for JavaScript code quality
+- **Prettier** for code formatting
+- **Tailwind CSS IntelliSense**
+
+### **Frontend Stack:**
+
+- **Vue.js 3** - Progressive JavaScript framework
+- **Vue Router** - Client-side routing
+- **Pinia** - State management
+- **W3.CSS** - Responsive CSS framework
+- **Tailwind CSS** - Utility-first CSS framework
+- **Vite** - Next generation frontend tooling
+
+## ✨ Key Features
+
+### **🛍️ Product Catalog**
+
+- Dynamic product listing from the Laravel API
+- Browsing by category and by brand, and product search
+- Grid-based responsive product display
+- Product images, prices, and descriptions
+- W3.CSS Clothing Store template integration
+
+### **📄 Product Details**
+
+- Dedicated product detail pages
+- Comprehensive product information display
+- High-quality product images
+- Add to cart functionality from detail page
+
+### **🛒 Shopping Cart**
+
+- Add products to cart from list or detail pages
+- Real-time cart state management
+- Cart item quantity management
+- Persistent cart state across navigation: in the browser for guests, in the database for signed-in users
+
+### **💳 Checkout and Accounts**
+
+- Registration, login and profile update with Laravel Sanctum tokens
+- Checkout in steps: shipping, invoice and payment details, each saved in its own table (a demonstration, no payment is taken)
+- Purchase history in the user panel
+- Newsletter sign-up and contact form saved in the database
+
+### **🔀 Seamless Navigation**
+
+- Vue Router for single-page application experience
+- Smooth transitions between views
+- Sidebar with categories and brands
+- Guarded routes for signed-in users and a 404 page
+- Back/forward browser support
+
+### **📊 State Management**
+
+- Global state management with Pinia (user session)
+- Persistent cart state across pages
+- Centralized application data flow
+- Reactive state updates
+
+### **📱 Responsive Design**
+
+- Mobile-first W3.CSS template
+- Fully responsive layouts for all devices
+- Modern CSS Grid and Flexbox
+- Touch-friendly interface elements
+
+### **⚡ Modern Build Tools**
+
+- Vite for lightning-fast HMR (Hot Module Replacement)
+- Optimized production builds
+- Efficient code splitting
+- Asset optimization
+
+## 🛠️ Technologies Used
+
+- **Laravel** - Robust PHP framework for backend
+- **Vue.js 3** - Progressive JavaScript framework
+- **Vue Router** - Official routing library for Vue
+- **Laravel Sanctum** - Token authentication
+- **Pinia** - State management library
+- **MySQL** - Relational database management
+- **W3.CSS** - Modern CSS framework
+- **Tailwind CSS** - Utility-first CSS framework
+- **Vite** - Next generation frontend build tool
+- **Axios** - Promise-based HTTP client
+- **Composer** - PHP dependency management
+- **NPM** - Node.js package management
+
+## 🌍 API Configuration
+
+### **API Endpoints**
+
+The frontend retrieves its data from the Laravel API at `http://localhost:8000/api`:
 
 | Method   | Path                             | Guard   | Purpose                              |
 | -------- | -------------------------------- | ------- | ------------------------------------ |
-| `POST`   | `/api/register`                  | —       | Create an account.                   |
-| `POST`   | `/api/login`                     | —       | Issue a Sanctum token.               |
+| `POST`   | `/api/register`                  | none    | Create an account.                   |
+| `POST`   | `/api/login`                     | none    | Issue a Sanctum token.               |
 | `POST`   | `/api/logout`                    | sanctum | Revoke the token.                    |
 | `POST`   | `/api/user/update`               | sanctum | Update the account.                  |
-| `GET`    | `/api/products`                  | —       | The catalogue.                       |
-| `GET`    | `/api/products/categories`       | —       | Category list.                       |
-| `GET`    | `/api/products/brands/{category}`| —       | Brands within a category.            |
-| `GET`    | `/api/products/category/{slug}`  | —       | Products in a category.              |
-| `GET`    | `/api/products/brand/{brand}`    | —       | Products of a brand.                 |
-| `GET`    | `/api/products/search`           | —       | Search the catalogue.                |
-| `GET`    | `/api/products/{id}`             | —       | One product.                         |
+| `GET`    | `/api/products`                  | none    | The catalogue.                       |
+| `GET`    | `/api/products/categories`       | none    | Category list.                       |
+| `GET`    | `/api/products/brands/{category}`| none    | Brands within a category.            |
+| `GET`    | `/api/products/category/{slug}`  | none    | Products in a category.              |
+| `GET`    | `/api/products/brand/{brand}`    | none    | Products of a brand.                 |
+| `GET`    | `/api/products/search`           | none    | Search the catalogue.                |
+| `GET`    | `/api/products/{id}`             | none    | One product.                         |
 | `GET`    | `/api/cart`                      | sanctum | The basket.                          |
 | `POST`   | `/api/cart/add`                  | sanctum | Add a line.                          |
 | `POST`   | `/api/cart/update-quantity`      | sanctum | Change a quantity.                   |
@@ -53,113 +325,88 @@ Checkout is not a single button: it collects shipping, invoice and payment detai
 | `POST`   | `/api/subscribe`                 | sanctum | Newsletter sign-up.                  |
 | `POST`   | `/api/contact`                   | sanctum | Contact message.                     |
 
----
+### **Mock API Endpoint**
 
-## 🛠️ Technology Stack
-
-### Backend
-
-| Technology          | Version | Role                                              |
-| ------------------- | ------- | ------------------------------------------------- |
-| **Laravel**         | 11      | JSON API, Eloquent, migrations, validation.       |
-| **PHP**             | 8.2     | Runtime.                                          |
-| **Laravel Sanctum** | 4       | Token authentication for the SPA.                 |
-| **MySQL**           | 8       | Products, baskets, purchases, checkout details.   |
-
-### Frontend
-
-| Technology       | Version | Role                                          |
-| ---------------- | ------- | --------------------------------------------- |
-| **Vue.js**       | 3       | Composition API, single-file components.      |
-| **Vue Router**   | 4       | Views and guarded routes.                     |
-| **Pinia**        | 2       | Session store.                                |
-| **Vite**         | 5       | Dev server and build.                         |
-| **Axios**        | 1.7     | API calls with the bearer token.              |
-| **W3.CSS**       | —       | Base stylesheet.                              |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- PHP 8.2 or newer with Composer
-- Node.js 18 or newer with npm
-- MySQL 8 (or MariaDB)
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/dawidolko/Shop-App-Laravel-Vue.git
-cd Shop-App-Laravel-Vue
-```
-
-### 2. Backend
-
-```bash
-cd backend
-composer install
-cp .env.example .env
-php artisan key:generate
-```
-
-Set the database in `.env`, then create the schema and load the catalogue:
-
-```bash
-php artisan migrate --seed      # ProductsTableSeeder fills the shop
-php artisan serve               # http://127.0.0.1:8000
-```
-
-### 3. Frontend
-
-```bash
-cd ../frontend
-npm install
-npm run dev                     # http://localhost:5173
-```
-
----
-
-## 📁 Project Structure
+The first version of the application retrieved product data from:
 
 ```
-Shop-App-Laravel-Vue/
-├── backend/                          # Laravel 11 API
-│   ├── app/
-│   │   ├── Http/Controllers/
-│   │   │   ├── ProductController.php   # catalogue, categories, brands, search
-│   │   │   ├── CartController.php      # basket lines and buying
-│   │   │   ├── CheckoutController.php  # shipping, invoice, payment
-│   │   │   ├── PurchaseController.php  # order history
-│   │   │   ├── AuthController.php
-│   │   │   ├── SubscribeController.php
-│   │   │   └── ContactController.php
-│   │   └── Models/
-│   │       ├── Product.php   UserProduct.php   Purchase.php
-│   │       ├── ShippingDetail.php   InvoiceDetail.php   PaymentDetail.php
-│   │       └── Subscribe.php   Contact.php   User.php
-│   ├── database/
-│   │   ├── migrations/                 # products, baskets, purchases, checkout tables
-│   │   └── seeders/ProductsTableSeeder.php
-│   └── routes/api.php                  # the table above
-├── frontend/                         # Vue 3 + Vite
-│   └── src/
-│       ├── views/                      # Home, Category, Brand, ProductDetail, Cart, Auth…
-│       ├── layouts/                    # shared shell
-│       ├── stores/auth.js              # Pinia session
-│       └── router/                     # routes and guards
-├── database/                         # SQL dump for a quick import
-└── docs/                             # documentation
+https://run.mocky.io/v3/3266bd9d-30b5-4ace-bc63-71e411028060
 ```
 
----
+The same catalogue is now created by `backend/database/seeders/ProductsTableSeeder.php`. The address of the backend is written directly in the Vue components (`http://localhost:8000`), so change it there when the API runs elsewhere.
+
+### **Database Configuration**
+
+Update `.env` in the Laravel `backend` folder to match your local MySQL configuration:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=shop_app
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+```
+
+The tables and their relations:
+
+![Entity relationship diagram of the shop_app database](database/ERD.png)
+
+### **State Management Setup**
+
+Pinia is configured in the `frontend/src/stores` folder (`auth.js`) and manages the shared state of the user session.
+
+## 📖 Usage Guide
+
+### **1. Browse Products**
+
+Visit the Vue application homepage to see all products retrieved from the API, displayed in a clean W3.CSS-styled layout.
+
+### **2. View Product Details**
+
+Click on any product to navigate to its detail page with comprehensive information and the ability to add to cart.
+
+### **3. Manage Shopping Cart**
+
+- Add items from product list or detail pages
+- Cart state persists across page navigation
+- View cart contents and manage quantities
+
+### **4. Backend Integration**
+
+Laravel provides core logic and stores the data (users, carts, purchases, shipping, invoice and payment details, newsletter sign-ups, contact messages) in MySQL.
+
+## 📊 Project Status
+
+✅ **Completed** - Fully functional e-commerce application with cart management!
+
+## 🎬 Demo
+
+[![Watch the demo of the shop on YouTube](https://img.youtube.com/vi/WTi2i2wHPt0/hqdefault.jpg)](https://www.youtube.com/watch?v=WTi2i2wHPt0)
+
+## 🤝 Contributing
+
+Contributions are highly welcomed! Here's how you can help:
+
+- 🐛 **Report bugs** - Found an issue? Let us know!
+- 💡 **Suggest improvements** - Have ideas for better features?
+- 🔧 **Submit pull requests** - Share your enhancements and solutions
+- 📖 **Improve documentation** - Help make the project clearer
+
+Feel free to open issues or reach out through GitHub for any questions or suggestions.
+
+## 👨‍💻 Author
+
+Created by **Dawid Olko** - Part of the full-stack web development series.
 
 ## ♿ Accessibility
 
 An accessibility panel in the corner of every page changes text size, contrast, font and motion, and remembers the choice on the device. It sits on top of the markup and does not replace accessible markup.
 
----
+## ❤️ Support
+
+Like the project? You can support it with [GitHub Sponsors](https://github.com/sponsors/dawidolko) or [Buy Coffee](https://buycoffee.to/dawidolko).
 
 ## 📄 License
 
-MIT © [Dawid Olko](https://dawidolko.pl). Images keep their own terms, listed in [CREDITS.md](CREDITS.md).
+This project is open source and available under the [MIT License](LICENSE). Images keep their own terms, listed in [CREDITS.md](CREDITS.md).
