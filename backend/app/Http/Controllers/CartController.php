@@ -8,6 +8,7 @@ use App\Http\Requests\BuyCartRequest;
 use App\Http\Requests\RemoveFromCartRequest;
 use App\Http\Requests\UpdateCartQuantityRequest;
 use App\Models\Product;
+use App\Support\Delivery;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 
@@ -95,8 +96,8 @@ class CartController extends Controller
 
     public function buy(BuyCartRequest $request, PlaceOrder $placeOrder)
     {
-        $placeOrder($request->user());
+        $order = $placeOrder($request->user(), $request->validated('delivery') ?? Delivery::USUAL);
 
-        return response()->json(['message' => 'Purchase successful'], 200);
+        return response()->json(['message' => 'Purchase successful', 'order_id' => $order->id], 200);
     }
 }

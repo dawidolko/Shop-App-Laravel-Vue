@@ -3,54 +3,76 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Support\Catalogue;
 use Illuminate\Http\Request;
 
+/**
+ * The products. catalogue() answers the list page with its filters; the other
+ * lists are the older addresses of the API. Every list has an end, so the size
+ * of an answer does not grow with the shop.
+ */
 class ProductController extends Controller
 {
-    public function index() {
-        return Product::all();
+    private const RELATED = 4;
+
+    public function catalogue(Request $request)
+    {
+        return (new Catalogue($request->query()))->answer();
     }
 
-    public function show($id) {
+    /** All products, or the ones named in ids=1,2,3: a basket kept in the browser knows only their numbers. */
+    public function index(Request $request)
+    {
+        $ids = $request->query('ids');
+        $wanted = is_string($ids) ? array_slice(array_filter(array_map(intval(...), explode(',', mb_substr($ids, 0, 400)))), 0, Catalogue::LARGEST_PAGE) : null;
+
+        return $this->few(Product::when($wanted !== null, fn ($query) => $query->whereIn('id', $wanted)));
+    }
+
+    public function show($id)
+    {
         $product = Product::find($id);
-        if (!$product) {
+        if (! $product) {
             return response()->json(['message' => 'Product not found'], 404);
         }
+
         return response()->json($product, 200);
     }
 
-    public function categories() {
-        $categories = Product::distinct()->pluck('category');
-        return response()->json($categories);
+    /** Others from the same department, the nearest price first. */
+    public function related(Product $product)
+    {
+        return Product::where('category', $product->category)->whereKeyNot($product->id)->limit(Catalogue::LARGEST_PAGE)->get()
+            ->sortBy(fn (Product $other) => abs($other->final_price - $product->final_price))->take(self::RELATED)->values();
     }
 
-    public function brands($category) {
-        $brands = Product::where('category', $category)
-                         ->distinct()
-                         ->pluck('brand');
-        return response()->json($brands);
+    public function categories()
+    {
+        return response()->json(Product::distinct()->pluck('category'));
     }
 
-    public function productsByCategory($category) {
-        $products = Product::where('category', $category)->get();
-        return response()->json($products, 200);
+    public function brands($category)
+    {
+        return response()->json(Product::where('category', $category)->distinct()->pluck('brand'));
     }
 
-    public function productsByBrand($brand) {
-        $products = Product::where('brand', $brand)->get();
-        return response()->json($products, 200);
+    public function productsByCategory($category)
+    {
+        return $this->few(Product::where('category', $category));
     }
 
-    public function search(Request $request) {
-        $query = $request->input('query', '');
-        if (empty($query)) {
-            return response()->json(Product::all(), 200);
-        }
-        $products = Product::where('title', 'like', "%{$query}%")
-                           ->orWhere('description', 'like', "%{$query}%")
-                           ->orWhere('category', 'like', "%{$query}%")
-                           ->orWhere('brand', 'like', "%{$query}%")
-                           ->get();
-        return response()->json($products, 200);
+    public function productsByBrand($brand)
+    {
+        return $this->few(Product::where('brand', $brand));
+    }
+
+    public function search(Request $request)
+    {
+        return $this->few(Catalogue::matching(Product::query(), Catalogue::words($request->query('query'))));
+    }
+
+    private function few($query)
+    {
+        return response()->json($query->orderBy('id')->limit(Catalogue::LARGEST_PAGE)->get(), 200);
     }
 }
