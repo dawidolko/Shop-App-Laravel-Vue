@@ -1,6 +1,6 @@
 <template>
-  <div class="auth-container" style="margin-bottom: 170px">
-    <h1 class="title">Update Profile</h1>
+  <div class="auth-container">
+    <h1 class="page-title">Update Profile</h1>
     <form @submit.prevent="submitUpdate" class="auth-form">
       <div class="form-group">
         <input
@@ -39,7 +39,7 @@
           class="input-field" />
         <p v-if="errors.password" class="error">{{ errors.password[0] }}</p>
       </div>
-      <button type="submit" class="primary-btn">Save changes</button>
+      <button type="submit" class="btn">Save changes</button>
     </form>
 
   </div>
@@ -72,25 +72,9 @@ async function submitUpdate() {
 
 <style scoped>
 .auth-container {
-  margin: 0 auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
+  max-width: 440px;
 }
 
-@media screen and (min-width: 640px) {
-  .auth-container {
-    margin-left: 300px !important;
-  }
-  .auth-container {
-    width: auto;
-  }
-}
-
-.title {
-  text-align: center;
-  font-size: 2em;
-  margin-bottom: 20px;
-}
 
 .auth-form {
   display: flex;
@@ -104,11 +88,7 @@ async function submitUpdate() {
 }
 
 .input-field {
-  padding: 10px;
-  font-size: 1em;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  min-width: 300px;
+  min-height: 44px;
 }
 
 .error {
@@ -117,20 +97,7 @@ async function submitUpdate() {
   margin-top: 5px;
 }
 
-.primary-btn {
-  padding: 10px;
-  background-color: #0b5ed7;
-  color: #fff;
-  font-size: 1em;
-  border: none;
-  min-width: 150px;
-  border-radius: 4px;
-  cursor: pointer;
-}
 
-.primary-btn:hover {
-  background-color: #0056b3;
-}
 
 
 

@@ -1,9 +1,8 @@
 <template>
   <div class="page-container">
-    <h1>Help & FAQ</h1>
+    <h1 class="page-title">Help</h1>
     <p>
-      Welcome to the Help page. Here you'll find answers to frequently asked
-      questions and useful guides to help you use our application.
+      Answers to frequent questions.
     </p>
     <div class="faq-section">
       <div v-for="(faq, index) in faqs" :key="index" class="faq-item">
@@ -95,34 +94,20 @@ function toggleFaq(index) {
 
 <style scoped>
 .page-container {
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  margin: 0 auto;
-  max-width: 1200px;
-}
-@media (min-width: 640px) {
-  .page-container {
-    margin-left: 300px;
-  }
-}
-h1 {
-  font-size: 2.5rem;
-  margin-bottom: 20px;
+  max-width: 860px;
 }
 .faq-section {
-  margin-top: 30px;
+  margin-top: 24px;
+  border-top: 1px solid #d4d4d4;
 }
 .faq-item {
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  margin-bottom: 10px;
-  overflow: hidden;
+  border-bottom: 1px solid #d4d4d4;
 }
 .faq-question {
   width: 100%;
   text-align: left;
-  background-color: #f7f7f7;
-  padding: 15px;
+  gap: 16px;
+  padding: 16px 0;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -130,8 +115,8 @@ h1 {
   font-weight: bold;
 }
 .faq-answer {
-  padding: 15px;
-  background-color: #fff;
+  max-width: 68ch;
+  padding: 0 0 18px;
 }
 .faq-answer p {
   margin: 0;

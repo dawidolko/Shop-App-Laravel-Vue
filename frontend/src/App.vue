@@ -1,11 +1,15 @@
+<!-- The frame of every page: the bar, the notice of the demo, the categories beside the page and the footer. -->
 <template>
   <div class="app-wrapper">
+    <a class="skip-link" href="#page">Skip to the content</a>
     <Navbar :categories="categories" />
     <DemoNotice v-if="DEMO" />
-    <main class="app-main">
+    <div class="app-shell wide">
       <Sidebar :categories="categories" />
-      <RouterView :key="route.path" />
-    </main>
+      <main id="page" class="app-page" tabindex="-1">
+        <RouterView :key="route.path" />
+      </main>
+    </div>
     <Footer />
     <MessageBox />
   </div>
@@ -35,8 +39,29 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
 }
-.app-main {
-  display: flex;
+.app-shell {
   flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+.app-page {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: #facc15;
+  color: #000;
+}
+.skip-link:focus {
+  top: 8px;
 }
 </style>

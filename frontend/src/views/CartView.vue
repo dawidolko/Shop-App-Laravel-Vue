@@ -1,73 +1,60 @@
+<!-- The cart: the chosen products, their number and the sum. In the demo one click makes the order. -->
 <template>
-  <div class="cart-container">
-    <h1 style="text-align: center; font-size: 3rem; margin-top: 50px">Cart</h1>
-    <table class="cart-table" v-if="cart.items.length > 0">
-      <thead>
-        <tr>
-          <th class="narrow-hide">Image</th>
-          <th>Name</th>
-          <th>Price</th>
-          <th>Quantity</th>
-          <th class="hide">Stock</th>
-          <th class="hide">Subtotal</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in cart.items" :key="item.id">
-          <td class="narrow-hide">
-            <img :src="picture(item.thumbnail)" alt="" class="cart-item-image" />
-          </td>
-          <td>{{ item.title }}</td>
-          <td>{{ money(item.final_price) }}</td>
-          <td>
-            <div class="quantity-cell">
-              <button
-                class="quantity-btn minus-btn"
-                :aria-label="`One less: ${item.title}`"
-                :disabled="item.pivot.quantity < 2"
-                @click="cart.setQuantity(item, item.pivot.quantity - 1)">
-                -
-              </button>
-              <input
-                type="number"
-                :value="item.pivot.quantity"
-                :max="item.stock"
-                min="1"
-                :aria-label="`Quantity: ${item.title}`"
-                @change="typed(item, $event.target)" />
-              <button
-                class="quantity-btn plus-btn"
-                :aria-label="`One more: ${item.title}`"
-                @click="cart.setQuantity(item, item.pivot.quantity + 1)">
-                +
-              </button>
-            </div>
-          </td>
-          <td class="hide">{{ item.stock }}</td>
-          <td class="hide">{{ money(item.final_price * item.pivot.quantity) }}</td>
-          <td>
-            <button class="remove-btn" :aria-label="`Remove: ${item.title}`" @click="cart.remove(item)">Remove</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <p style="text-align: center; font-size: 2rem" v-else>Your cart is empty.</p>
+  <div class="cart-page">
+    <h1 class="page-title">Cart</h1>
     <template v-if="cart.items.length > 0">
+      <ul class="lines">
+        <li v-for="item in cart.items" :key="item.id" class="line">
+          <img :src="picture(item.thumbnail)" alt="" width="96" height="96" class="line-picture" />
+          <div class="line-name">
+            <h2>
+              <RouterLink :to="{ name: 'product', params: { id: item.id } }">{{ item.title }}</RouterLink>
+            </h2>
+            <p>
+              {{ money(item.final_price) }}
+              <s v-if="item.final_price < item.price" class="old-price">{{ money(item.price) }}</s>
+            </p>
+            <p v-if="item.pivot.quantity >= item.stock" class="line-stock">That is all we have in stock.</p>
+          </div>
+          <div class="stepper line-quantity">
+            <button :aria-label="`One less: ${item.title}`" :disabled="item.pivot.quantity < 2" @click="cart.setQuantity(item, item.pivot.quantity - 1)">
+              &minus;
+            </button>
+            <input
+              type="number"
+              :value="item.pivot.quantity"
+              :max="item.stock"
+              min="1"
+              :aria-label="`Quantity: ${item.title}`"
+              @change="typed(item, $event.target)" />
+            <button
+              class="plus-btn"
+              :aria-label="`One more: ${item.title}`"
+              :disabled="item.pivot.quantity >= item.stock"
+              @click="cart.setQuantity(item, item.pivot.quantity + 1)">
+              +
+            </button>
+          </div>
+          <p class="line-sum">{{ money(item.final_price * item.pivot.quantity) }}</p>
+          <button class="line-remove" :aria-label="`Remove: ${item.title}`" @click="cart.remove(item)">Remove</button>
+        </li>
+      </ul>
       <div class="total-section">
-        <h2>Total: {{ money(cart.total) }}</h2>
+        <h2>Total <span>{{ money(cart.total) }}</span></h2>
+        <p v-if="DEMO">One click makes the order. Nothing is charged and no address is needed.</p>
+        <button class="btn buy-btn" :disabled="buying" @click="buy">Buy now</button>
       </div>
-      <div class="buy-section">
-        <p v-if="DEMO" class="buy-note">One click makes the order. Nothing is charged and no address is needed.</p>
-        <button class="buy-btn" :disabled="buying" @click="buy">Buy Now</button>
-      </div>
+    </template>
+    <template v-else>
+      <p class="empty">Your cart is empty.</p>
+      <RouterLink class="btn" to="/">See the products</RouterLink>
     </template>
   </div>
 </template>
 
 <script setup>
 import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { RouterLink, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useCart } from "@/stores/cart";
 import { useMessage } from "@/stores/message";
@@ -105,131 +92,102 @@ async function buy() {
 </script>
 
 <style scoped>
-.cart-container {
-  padding: 0 12px 24px;
-  font-family: Arial, sans-serif;
+.cart-page {
+  max-width: 900px;
 }
-
-/*
- * Margin for wider screens
- */
-@media screen and (min-width: 910px) {
-  .cart-container {
-    margin-left: 300px;
-  }
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #d4d4d4;
 }
-
-/*
- * Example table width change for screens below 900px
- */
-@media screen and (max-width: 900px) {
-  .cart-table {
-    width: auto;
-  }
-}
-
-/*
- * Hide .hide columns on screens below 920px
- */
-@media screen and (max-width: 920px) {
-  .hide {
-    display: none;
-  }
-}
-
-.cart-table {
-  border-collapse: collapse;
-  margin-bottom: 20px;
-}
-.cart-table th,
-.cart-table td {
-  border: 1px solid #ccc;
-  padding: 10px;
-  text-align: left;
-}
-.cart-item-image {
-  width: 80px;
-  height: auto;
-  object-fit: cover;
-  border-radius: 4px;
-}
-.quantity-cell {
-  display: flex;
+.line {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto 110px auto;
+  gap: 8px 24px;
   align-items: center;
-  gap: 5px;
+  padding: 16px 0;
+  border-bottom: 1px solid #d4d4d4;
 }
-.cart-table input[type="number"] {
-  padding: 2px;
-  text-align: center;
+.line-picture {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
 }
-.quantity-btn {
-  background-color: #28a745;
-  color: #fff;
-  border: none;
-  padding: 6px 10px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
+.line h2 {
+  margin: 0 0 2px;
+  font-size: 1.0625rem;
+  overflow-wrap: break-word;
 }
-.quantity-btn:hover {
-  background-color: #218838;
+.line h2 a:hover {
+  text-decoration: underline;
 }
-.remove-btn {
-  background-color: #f44336;
-  color: #fff;
-  border: none;
-  padding: 8px 12px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: 600;
+.line p {
+  margin: 0;
 }
-.remove-btn:hover {
-  background-color: red;
+.line .line-stock {
+  color: #a11616;
+  font-size: 0.9375rem;
 }
-.cart-table input[type="number"] {
-  width: 64px;
+.line-sum {
+  font-weight: 700;
+  text-align: right;
 }
-@media screen and (max-width: 640px) {
-  .narrow-hide {
-    display: none;
-  }
-  .cart-table th,
-  .cart-table td {
-    padding: 8px 6px;
-  }
-  .cart-table input[type="number"] {
-    width: 40px;
-  }
+.line-remove {
+  padding: 10px 0;
+  color: #a11616;
+  text-decoration: underline;
 }
-.quantity-btn:disabled,
-.buy-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.buy-note {
-  margin-bottom: 8px;
+.line-remove:hover {
+  text-decoration: none;
 }
 .total-section {
-  margin-top: 30px;
-  text-align: right;
-  font-size: 1.2rem;
-  font-weight: bold;
+  margin: 24px 0 0 auto;
+  max-width: 360px;
 }
-.buy-section {
-  margin-top: 20px;
-  text-align: right;
+.total-section h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: 1.375rem;
+}
+.total-section p {
+  margin: 0 0 16px;
+  color: #525252;
 }
 .buy-btn {
-  background-color: #000000;
-  color: #fff;
-  padding: 8px 15px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: 600;
+  width: 100%;
 }
-.buy-btn:hover {
-  background-color: #181919;
+.empty {
+  margin: 0 0 16px;
+}
+@media (max-width: 720px) {
+  .line {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 8px 14px;
+  }
+  .line-picture {
+    width: 72px;
+    height: 72px;
+  }
+  .line-name {
+    grid-column: 2 / -1;
+  }
+  .line-quantity {
+    grid-column: 1 / 3;
+    justify-self: start;
+  }
+  .line-sum {
+    grid-row: 2;
+    grid-column: 3;
+  }
+  .line-remove {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 4px 0;
+  }
+  .total-section {
+    max-width: none;
+  }
 }
 </style>

@@ -27,7 +27,7 @@ watch(
   margin: auto;
   padding: 20px;
   border-radius: 4px;
-  min-width: 300px;
+  min-width: min(300px, 90vw);
   max-width: min(90vw, 480px);
   text-align: center;
 }

@@ -1,6 +1,7 @@
+<!-- The products of one category. -->
 <template>
-  <div class="w3-content">
-    <h1 class="category-title">Category: {{ name }}</h1>
+  <div>
+    <h1 class="page-title">{{ label(name) }}</h1>
     <ProductGrid :products="products" />
   </div>
 </template>
@@ -9,7 +10,7 @@
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import ProductGrid from "@/components/ProductGrid.vue";
-import { api } from "@/api";
+import { api, label } from "@/api";
 import { useMessage } from "@/stores/message";
 
 const name = useRoute().params.cat;
@@ -23,25 +24,3 @@ onMounted(async () => {
   }
 });
 </script>
-
-<style scoped>
-.w3-content {
-  flex: 1;
-  min-width: 0;
-  margin: 0 auto;
-  max-width: 1200px;
-  margin-bottom: 50px;
-}
-@media (min-width: 640px) {
-  .w3-content {
-    margin-left: 300px;
-    margin-right: auto;
-  }
-}
-.category-title {
-  margin-top: 50px;
-  padding: 10px;
-  font-size: 1.8rem;
-  font-weight: bold;
-}
-</style>

@@ -1,8 +1,8 @@
 <template>
-  <div class="auth-container" style="margin-bottom: 170px">
-    <h1 class="title">{{ DEMO ? "Look around as a guest" : "Login to your account" }}</h1>
+  <div class="auth-container">
+    <h1 class="page-title">{{ DEMO ? "Look around as a guest" : "Login to your account" }}</h1>
     <form v-if="DEMO" @submit.prevent="submitLogin" class="auth-form">
-      <button type="submit" class="primary-btn">Enter the demo</button>
+      <button type="submit" class="btn">Enter the demo</button>
       <p class="info-link">
         No password is needed. You get an account of your own with one past order, and it is deleted tonight.
       </p>
@@ -27,7 +27,7 @@
           class="input-field" />
         <p v-if="errors.password" class="error">{{ errors.password[0] }}</p>
       </div>
-      <button type="submit" class="primary-btn">Login</button>
+      <button type="submit" class="btn">Login</button>
     </form>
     <div v-if="!DEMO" class="info-link">
       <p>
@@ -67,23 +67,9 @@ async function submitLogin() {
 
 <style scoped>
 .auth-container {
-  width: min(100%, 520px);
-  margin: 0 auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
+  max-width: 440px;
 }
 
-@media screen and (min-width: 640px) {
-  .auth-container {
-    margin-left: 300px !important;
-  }
-}
-
-.title {
-  text-align: center;
-  font-size: 2em;
-  margin-bottom: 20px;
-}
 
 .auth-form {
   display: flex;
@@ -97,10 +83,7 @@ async function submitLogin() {
 }
 
 .input-field {
-  padding: 10px;
-  font-size: 1em;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  min-height: 44px;
 }
 
 .error {
@@ -109,22 +92,9 @@ async function submitLogin() {
   margin-top: 5px;
 }
 
-.primary-btn {
-  padding: 10px;
-  background-color: #0b5ed7;
-  color: #fff;
-  font-size: 1em;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
 
-.primary-btn:hover {
-  background-color: #0056b3;
-}
 
 .info-link {
-  text-align: center;
   margin-top: 15px;
 }
 

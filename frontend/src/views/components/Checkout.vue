@@ -1,6 +1,6 @@
 <template>
   <div class="checkout-container">
-    <h1 class="checkout-title">Checkout</h1>
+    <h1 class="page-title">Checkout</h1>
 
     <!--
       Step 1: Shipping details
@@ -63,7 +63,7 @@
             required />
         </div>
         <div class="button-group">
-          <button type="submit" class="primary-btn">Next Step</button>
+          <button type="submit" class="btn">Next Step</button>
         </div>
       </form>
     </div>
@@ -134,10 +134,10 @@
           <label for="sameAsShipping">Use shipping details</label>
         </div>
         <div class="button-group">
-          <button type="button" class="secondary-btn" @click="goToPreviousStep">
+          <button type="button" class="btn btn-quiet" @click="goToPreviousStep">
             Back
           </button>
-          <button type="submit" class="primary-btn">Next Step</button>
+          <button type="submit" class="btn">Next Step</button>
         </div>
       </form>
     </div>
@@ -192,10 +192,10 @@
             required />
         </div>
         <div class="button-group">
-          <button type="button" class="secondary-btn" @click="goToPreviousStep">
+          <button type="button" class="btn btn-quiet" @click="goToPreviousStep">
             Back
           </button>
-          <button type="submit" class="primary-btn">Submit Payment</button>
+          <button type="submit" class="btn">Submit Payment</button>
         </div>
       </form>
     </div>
@@ -307,26 +307,7 @@ onMounted(() => {
 
 <style scoped>
 .checkout-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-}
-@media (min-width: 640px) {
-  .checkout-container {
-    margin-left: 300px;
-    margin-right: auto;
-  }
-}
-@media (min-width: 950px) {
-  .form-step {
-    min-width: 600px;
-  }
-}
-.checkout-title {
-  text-align: center;
-  font-size: 2.5rem;
-  margin-bottom: 20px;
+  max-width: 640px;
 }
 .form-step {
   margin-bottom: 40px;
@@ -354,8 +335,8 @@ onMounted(() => {
 }
 
 .form-group input[disabled] {
-  background-color: rgba(128, 128, 128, 0.8);
-  color: #fff;
+  background-color: #e5e5e5;
+  color: #404040;
   cursor: not-allowed;
 }
 
@@ -371,30 +352,11 @@ onMounted(() => {
   justify-content: space-between;
   margin-top: 20px;
 }
-.primary-btn {
-  padding: 10px 20px;
-  background-color: #000;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: background 0.3s;
-}
-.primary-btn:hover {
-  background-color: #333;
-}
-.secondary-btn {
-  padding: 10px 20px;
-  background-color: #ccc;
+.btn-quiet {
+  background: #e5e5e5;
   color: #000;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: background 0.3s;
 }
-.secondary-btn:hover {
-  background-color: #bbb;
+.btn-quiet:hover {
+  background: #d4d4d4;
 }
 </style>

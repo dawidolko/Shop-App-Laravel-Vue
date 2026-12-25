@@ -1,55 +1,69 @@
+<!-- One product: its pictures, the price, the stock and the number to buy. -->
 <template>
-  <div v-if="product" class="product-detail-box">
-    <div class="image-container">
-      <div class="slider">
-        <button v-if="pictures.length > 1" class="arrow-btn left-arrow" aria-label="Previous picture" @click="turn(-1)">
-          &#10094;
+  <article v-if="product" class="product">
+    <div class="pictures">
+      <button class="picture" :aria-label="`Enlarge: ${product.title}`" @click="enlarged = true">
+        <img :src="picture(pictures[index])" :alt="product.title" />
+      </button>
+      <template v-if="pictures.length > 1">
+        <button class="turn turn-back" aria-label="Previous picture" @click="turn(-1)">
+          <i class="fa fa-chevron-left" aria-hidden="true"></i>
         </button>
-        <button :aria-label="`Enlarge: ${product.title}`" @click="enlarged = true">
-          <img :src="picture(pictures[index])" :alt="product.title" class="slider-image" />
+        <button class="turn turn-on" aria-label="Next picture" @click="turn(1)">
+          <i class="fa fa-chevron-right" aria-hidden="true"></i>
         </button>
-        <button v-if="pictures.length > 1" class="arrow-btn right-arrow" aria-label="Next picture" @click="turn(1)">
-          &#10095;
-        </button>
-      </div>
+      </template>
     </div>
-    <div class="info-container">
-      <h1 class="product-title">{{ product.title }}</h1>
-      <p class="brand-category">
-        <strong>Brand:</strong> {{ product.brand }} &nbsp;|&nbsp;
-        <strong>Category:</strong> {{ product.category }}
+    <div class="info">
+      <h1 class="page-title">{{ product.title }}</h1>
+      <p class="from">
+        <RouterLink class="link" :to="{ name: 'brandProducts', params: { brandName: product.brand } }">{{ label(product.brand) }}</RouterLink>
+        in
+        <RouterLink class="link" :to="{ name: 'categoryProducts', params: { cat: product.category } }">{{
+          label(product.category)
+        }}</RouterLink>
       </p>
-      <p class="product-description">{{ product.description }}</p>
-      <div class="prices">
-        <s v-if="Number(product.discount_percentage)" class="old-price">{{ money(product.price) }}</s>
-        <span class="new-price">{{ money(product.final_price) }}</span>
+      <p class="prices">
+        <span class="price">{{ money(product.final_price) }}</span>
+        <template v-if="reduced">
+          <s class="old-price">{{ money(product.price) }}</s>
+          <span class="discount">{{ Math.round(product.discount_percentage) }}% off</span>
+        </template>
+      </p>
+      <p class="description">{{ product.description }}</p>
+      <p class="stock" :class="{ low: product.stock < 20 }">
+        <template v-if="product.stock < 1">Sold out</template>
+        <template v-else-if="product.stock < 20">Only {{ product.stock }} left</template>
+        <template v-else>{{ product.stock }} in stock</template>
+      </p>
+      <div v-if="product.stock > 0" class="buy">
+        <div class="stepper">
+          <button aria-label="One less" :disabled="quantity < 2" @click="choose(quantity - 1)">&minus;</button>
+          <input
+            type="number"
+            :value="quantity"
+            min="1"
+            :max="product.stock"
+            aria-label="Quantity"
+            @change="choose($event.target.valueAsNumber, $event.target)" />
+          <button aria-label="One more" :disabled="quantity >= product.stock" @click="choose(quantity + 1)">+</button>
+        </div>
+        <button class="btn add" @click="add">Add to cart</button>
       </div>
-      <div class="quantity-control">
-        <button class="quantity-btn" aria-label="One less" @click="choose(quantity - 1)">-</button>
-        <input
-          type="number"
-          :value="quantity"
-          min="1"
-          :max="product.stock"
-          aria-label="Quantity"
-          @change="choose($event.target.valueAsNumber, $event.target)" />
-        <button class="quantity-btn" aria-label="One more" @click="choose(quantity + 1)">+</button>
-      </div>
-      <button class="primary-btn" @click="add">Add to cart</button>
     </div>
     <EnlargedPicture v-if="enlarged" :src="picture(pictures[index])" :alt="product.title" @close="enlarged = false" />
-  </div>
+  </article>
   <ErrorView v-else-if="missing" />
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { RouterLink, useRoute } from "vue-router";
 import EnlargedPicture from "@/components/EnlargedPicture.vue";
 import ErrorView from "@/views/ErrorView.vue";
 import { useCart } from "@/stores/cart";
 import { useMessage } from "@/stores/message";
-import { api, money, picture } from "@/api";
+import { api, label, money, picture } from "@/api";
 
 const route = useRoute();
 const message = useMessage();
@@ -60,6 +74,8 @@ const quantity = ref(1);
 const enlarged = ref(false);
 
 const pictures = computed(() => (product.value.images?.length ? product.value.images : [product.value.thumbnail]));
+
+const reduced = computed(() => product.value.final_price < product.value.price);
 
 function turn(step) {
   index.value = (index.value + step + pictures.value.length) % pictures.value.length;
@@ -87,153 +103,97 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.product-detail-box {
-  max-width: 1200px;
-  min-height: 700px;
-  padding: 20px;
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  background-color: #fff;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
 }
-
-@media screen and (max-width: 1200px) {
-  .product-detail-box {
-    max-width: 350px;
-  }
-  .slider-image {
-    max-width: 250px;
-  }
+.pictures {
+  position: relative;
 }
-
-@media screen and (min-width: 640px) {
-  .product-detail-box {
-    margin: 20px 40px 20px 300px;
-  }
-}
-
-.image-container {
+.picture {
+  display: block;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f1f1f1;
+  cursor: zoom-in;
 }
-.info-container {
+.picture img {
   width: 100%;
-  max-width: 600px;
-  text-align: center;
-  margin-bottom: 10px;
+  height: 100%;
+  object-fit: cover;
 }
-.product-title {
-  font-size: 2.2rem;
-  margin-bottom: 10px;
+.turn {
+  position: absolute;
+  top: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+  background: #000;
+  color: #fff;
 }
-.brand-category {
-  margin-bottom: 10px;
-  color: #555;
+.turn:hover {
+  color: #facc15;
 }
-.product-description {
-  margin-top: 10px;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin-bottom: 20px;
+.turn-back {
+  left: 0;
+}
+.turn-on {
+  right: 0;
+}
+.info .page-title {
+  margin-bottom: 4px;
+}
+.from {
+  margin: 0 0 20px;
 }
 .prices {
-  font-size: 1.6rem;
-  margin-bottom: 20px;
-}
-.old-price {
-  text-decoration: line-through;
-  color: #666;
-  margin-right: 10px;
-}
-.new-price {
-  color: #806000;
-  font-weight: bold;
-}
-.quantity-control {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 16px;
+  font-size: 1.125rem;
 }
-.quantity-btn {
-  background-color: #28a745;
-  color: #fff;
-  border: none;
-  padding: 8px 12px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  margin: 0 5px;
+.price {
+  font-size: 1.75rem;
+  font-weight: 700;
 }
-.quantity-btn:hover {
-  background-color: #218838;
-}
-.quantity-control input[type="number"] {
-  width: 60px;
-  text-align: center;
-  font-size: 1rem;
-  padding: 5px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-.primary-btn {
-  padding: 12px 24px;
-  background: linear-gradient(45deg, #000000, #181818);
-  color: #fff;
-  border: none;
-  border-radius: 25px;
-  font-size: 1rem;
+.discount {
+  padding: 1px 8px;
+  background: #facc15;
+  font-size: 0.9375rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
 }
-.primary-btn:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  transform: scale(1.03);
+.description {
+  max-width: 60ch;
+  margin: 0 0 20px;
+  line-height: 1.65;
 }
-.slider {
-  position: relative;
+.stock {
+  margin: 0 0 10px;
+  color: #15603a;
+  font-weight: 500;
+}
+.stock.low {
+  color: #a11616;
+}
+.buy {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
-.slider-image {
-  border-radius: 8px;
-  max-width: 250px;
-  max-height: 320px;
-  transition: transform 0.3s;
+.buy .add {
+  flex: 0 1 240px;
 }
-.slider-image:hover {
-  transform: scale(1.05);
-}
-.arrow-btn {
-  background: none;
-  border: none;
-  color: #333;
-  font-size: 2rem;
-  cursor: pointer;
-  font-weight: bold;
-  transition: color 0.2s;
-}
-.arrow-btn:hover {
-  color: #ff3c00;
-}
-.left-arrow {
-  position: absolute;
-  left: -40px;
-}
-.right-arrow {
-  position: absolute;
-  right: -40px;
+@media (max-width: 720px) {
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .buy .add {
+    flex: 1 1 160px;
+  }
 }
 </style>

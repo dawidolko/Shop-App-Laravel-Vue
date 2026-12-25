@@ -1,152 +1,71 @@
+<!-- The end of every page. The public demo has no forms, no contact details and no payment icons here. -->
 <template>
-  <footer class="w3-light-grey w3-small w3-center mt-auto" id="footer">
-    <div v-if="!DEMO" class="w3-container w3-black w3-padding-32">
-      <h2 style="text-align: left; margin-bottom: 10px">Subscribe</h2>
-      <p style="text-align: left; margin-bottom: 10px">
-        To get special offers and VIP treatment:
-      </p>
-      <form @submit.prevent="submitSubscribe" style="margin-bottom: 0">
-        <p>
-          <input
-            class="w3-input w3-border"
-            type="text"
-            placeholder="Enter e-mail"
-              aria-label="Enter e-mail"
-            v-model="subscribeEmail"
-            style="width: 100%" />
-        </p>
-        <button
-          type="submit"
-          class="w3-button w3-red w3-margin-bottom"
-          style="margin-top: 10px; display: flex">
-          Subscribe
-        </button>
+  <footer id="footer">
+    <div v-if="!DEMO" class="subscribe">
+      <form class="wide" @submit.prevent="submitSubscribe">
+        <h2>Subscribe</h2>
+        <label for="footer-subscribe">To get special offers and VIP treatment:</label>
+        <div class="subscribe-row">
+          <input id="footer-subscribe" v-model="subscribeEmail" type="email" autocomplete="email" placeholder="Enter e-mail" />
+          <button type="submit" class="btn btn-accent">Subscribe</button>
+        </div>
       </form>
     </div>
 
-    <div class="w3-row-padding">
-      <div v-if="DEMO" class="w3-col s12 m4">
-        <h3 class="footer-title">DEMO:</h3>
-        <p class="footer-line">
-          The products, prices and brands are sample data. Nothing is for sale and nothing is charged.
-        </p>
+    <div class="columns wide">
+      <div v-if="DEMO">
+        <h2>Demo</h2>
+        <p>The products, prices and brands are sample data. Nothing is for sale and nothing is charged.</p>
       </div>
-      <div v-else class="w3-col s12 m4">
-        <h3 class="footer-title">CONTACT:</h3>
-        <p class="footer-line">Questions? Go ahead.</p>
-        <form @submit.prevent="submitContact">
-          <p class="footer-line">
-            <input
-              class="w3-input w3-border"
-              type="text"
-              placeholder="Name"
-              aria-label="Name"
-              v-model="contactForm.name"
-              required />
-          </p>
-          <p class="footer-line">
-            <input
-              class="w3-input w3-border"
-              type="text"
-              placeholder="Email"
-              aria-label="Email"
-              v-model="contactForm.email"
-              required />
-          </p>
-          <p class="footer-line">
-            <input
-              class="w3-input w3-border"
-              type="text"
-              placeholder="Subject"
-              aria-label="Subject"
-              v-model="contactForm.subject"
-              required />
-          </p>
-          <p class="footer-line">
-            <input
-              class="w3-input w3-border"
-              type="text"
-              placeholder="Message"
-              aria-label="Message"
-              v-model="contactForm.message"
-              required />
-          </p>
-          <button type="submit" class="w3-button w3-block w3-black">
-            Send
-          </button>
-        </form>
-      </div>
+      <form v-else class="contact" @submit.prevent="submitContact">
+        <h2>Contact</h2>
+        <input v-model="contactForm.name" type="text" autocomplete="name" placeholder="Name" aria-label="Name" required />
+        <input v-model="contactForm.email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required />
+        <input v-model="contactForm.subject" type="text" placeholder="Subject" aria-label="Subject" required />
+        <input v-model="contactForm.message" type="text" placeholder="Message" aria-label="Message" required />
+        <button type="submit" class="btn">Send</button>
+      </form>
 
-      <div class="w3-col s12 m4">
-        <h3 class="footer-title">ABOUT:</h3>
-        <p class="footer-line">
-          <router-link to="/about">About us</router-link>
-        </p>
-        <p class="footer-line">
-          <router-link to="/support">Support</router-link>
-        </p>
-        <p v-if="!DEMO" class="footer-line">
-          <a
-            :href="company.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Find store</a
-          >
-        </p>
-        <p class="footer-line">
-          <router-link to="/help">Help</router-link>
-        </p>
-      </div>
+      <nav aria-label="Footer">
+        <h2>About</h2>
+        <ul>
+          <li><router-link to="/about">About us</router-link></li>
+          <li><router-link to="/support">Support</router-link></li>
+          <li v-if="!DEMO"><a :href="company.url" target="_blank" rel="noopener noreferrer">Find store</a></li>
+          <li><router-link to="/help">Help</router-link></li>
+        </ul>
+      </nav>
 
-      <div v-if="DEMO" class="w3-col s12 m4">
-        <h3 class="footer-title">PROJECT:</h3>
-        <p class="footer-line">
-          <a href="https://github.com/dawidolko/Shop-App-Laravel-Vue" target="_blank" rel="noopener">Source code on GitHub</a>
-        </p>
-        <p class="footer-line">
-          <a
-            href="https://github.com/dawidolko/Shop-App-Laravel-Vue/blob/main/CREDITS.md"
-            target="_blank"
-            rel="noopener"
-            >Authors and licences of the pictures</a
-          >
-        </p>
-        <p class="footer-line">
-          <a href="https://buycoffee.to/dawidolko" target="_blank" rel="noopener">Support the author</a>
-        </p>
+      <div v-if="DEMO">
+        <h2>Project</h2>
+        <ul>
+          <li><a href="https://github.com/dawidolko/Shop-App-Laravel-Vue" target="_blank" rel="noopener">Source code on GitHub</a></li>
+          <li>
+            <a href="https://github.com/dawidolko/Shop-App-Laravel-Vue/blob/main/CREDITS.md" target="_blank" rel="noopener"
+              >Authors and licences of the pictures</a
+            >
+          </li>
+          <li><a href="https://buycoffee.to/dawidolko" target="_blank" rel="noopener">Support the author</a></li>
+        </ul>
       </div>
-      <div v-else class="w3-col s12 m4 w3-justify">
-        <h3 class="footer-title">STORE:</h3>
-        <p class="footer-line">
-          <i aria-hidden="true" class="fa fa-fw fa-map-marker"></i> {{ company.name }}
-        </p>
-        <p class="footer-line">
-          <i aria-hidden="true" class="fa fa-fw fa-phone"></i> {{ company.phone }}
-        </p>
-        <p class="footer-line">
-          <i aria-hidden="true" class="fa fa-fw fa-envelope"></i> {{ company.email }}
-        </p>
-
-        <h3 class="footer-title">WE ACCEPT:</h3>
-        <p class="footer-line"><i aria-hidden="true" class="fa fa-fw fa-cc-amex"></i> Amex</p>
-        <p class="footer-line">
-          <i aria-hidden="true" class="fa fa-fw fa-credit-card"></i> Credit Card
-        </p>
-        <br />
-        <i aria-hidden="true" class="fa fa-facebook-official w3-hover-opacity w3-large"></i>
-        <i aria-hidden="true" class="fa fa-instagram w3-hover-opacity w3-large"></i>
-        <i aria-hidden="true" class="fa fa-snapchat w3-hover-opacity w3-large"></i>
-        <i aria-hidden="true" class="fa fa-pinterest-p w3-hover-opacity w3-large"></i>
-        <i aria-hidden="true" class="fa fa-twitter w3-hover-opacity w3-large"></i>
-        <i aria-hidden="true" class="fa fa-linkedin w3-hover-opacity w3-large"></i>
+      <div v-else>
+        <h2>Store</h2>
+        <ul>
+          <li><i class="fa fa-fw fa-map-marker" aria-hidden="true"></i> {{ company.name }}</li>
+          <li><i class="fa fa-fw fa-phone" aria-hidden="true"></i> {{ company.phone }}</li>
+          <li><i class="fa fa-fw fa-envelope" aria-hidden="true"></i> {{ company.email }}</li>
+        </ul>
+        <h2>We accept</h2>
+        <ul>
+          <li><i class="fa fa-fw fa-cc-amex" aria-hidden="true"></i> Amex</li>
+          <li><i class="fa fa-fw fa-credit-card" aria-hidden="true"></i> Credit card</li>
+        </ul>
       </div>
     </div>
-
   </footer>
 </template>
 
 <script setup>
-import { RouterLink } from "vue-router";
 import useForms from "@/forms";
 import company from "@/company";
 import { DEMO } from "@/api";
@@ -155,32 +74,50 @@ const { subscribeEmail, contactForm, submitSubscribe, submitContact } = useForms
 </script>
 
 <style scoped>
-.mt-auto {
-  margin-top: auto;
+footer {
+  background: #f1f1f1;
+  font-size: 0.9375rem;
 }
-.footer-title {
-  margin-top: 10px;
-  font-size: 18px;
+.subscribe {
+  padding: 24px 0;
+  background: #1c1c1c;
+  color: #fff;
 }
-.footer-line {
-  margin-top: 10px;
+.subscribe label {
+  margin-bottom: 8px;
+  color: #fff;
 }
-.footer-line a {
+.subscribe-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.subscribe-row input {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px 48px;
+  padding-top: 32px;
+  padding-bottom: 40px;
+}
+footer h2 {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+}
+footer ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+footer li a {
+  display: inline-block;
+  padding: 4px 0;
   text-decoration: underline;
 }
-.w3-hover-opacity {
-  margin: 5px;
-}
-.w3-button {
-  margin-top: 10px;
-  margin-bottom: 10px;
-  border-radius: 5px;
-}
-@media screen and (min-width: 640px) {
-  footer {
-    margin-left: 250px;
-    z-index: 10;
-    position: relative;
-  }
+.contact input {
+  margin-bottom: 8px;
 }
 </style>

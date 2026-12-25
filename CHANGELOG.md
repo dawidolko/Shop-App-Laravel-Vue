@@ -8,6 +8,8 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 - Public demo in one container (`deploy/`): a guest account at one click, an order without personal data, reset every night.
 - Categories and the contact page in the menu on a phone.
 - Tests for the catalogue, the cart, orders, accounts and the demo.
+- A labelled search field, sorting by price or name and the number of products above every list.
+- Shared links show a picture of the shop above a band with the logo, the name and the address.
 
 ### Changed
 - The list, the cart and the order use the price with the discount. Before, only the product page showed it and the order charged the full price.
@@ -15,7 +17,11 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 - A new password needs the current one and ends every other session. A session lasts 30 days, and logging out ends only the current one.
 - Sign-in attempts and requests are limited per address.
 - A cart filled before signing in moves to the account.
-- Fonts, icons and the banner come from the application, not from other servers. The banner has a new photo with a known licence.
+- Fonts, icons and the banner come from the application, not from other servers. The banner says what the shop sells and has a new photo with a known licence.
+- Product pictures fill their column, all in one shape, and the whole card opens the product. A reduced price stands beside the old one.
+- The product page, the cart, the account and the forms are laid out again in the same colours. The categories start at the top of the sidebar, stay in view and mark the open one.
+- Prices are written as $477.85, and the product names and descriptions are tidied.
+- The pages use their own styles instead of the W3.CSS template.
 - The pages call the API on their own address, or on the one in `VITE_API_URL`.
 - A new password made of spaces only is refused. It was saved without asking for the current one.
 

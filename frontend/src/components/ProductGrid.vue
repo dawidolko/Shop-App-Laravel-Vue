@@ -1,99 +1,229 @@
-<!-- The grid of products shared by the home, category and brand pages. -->
+<!-- The products of a page with a search field, an order and their number. Home, category and brand pages share it. -->
 <template>
-  <div>
-    <div id="products" class="w3-container w3-text-grey">
-      <p>{{ products.length }} items</p>
-    </div>
-    <div class="w3-row w3-grayscale">
-      <div v-for="product in products" :key="product.id" class="w3-col l3 s6 product-card">
-        <div class="w3-container product-container" style="min-height: 200px">
-          <button class="picture-button enlarge-on-hover" :aria-label="`Enlarge: ${product.title}`" @click="enlarged = product">
-            <img :src="picture(product.thumbnail)" alt="" loading="lazy" />
-          </button>
-          <RouterLink :to="{ name: 'product', params: { id: product.id } }" class="product-text-link">
-            <p>
-              <span class="product-title-hover">{{ product.title }}</span><br />
-              <b>{{ money(product.final_price) }}</b>
-            </p>
-          </RouterLink>
-          <button class="cart-button" :aria-label="`Add to cart: ${product.title}`" @click="cart.add(product)">
-            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+  <section id="products" aria-label="Products">
+    <form class="toolbar" role="search" @submit.prevent="showResults">
+      <div class="search">
+        <label for="product-search">Search products</label>
+        <div class="search-row">
+          <input id="product-search" ref="field" v-model="words" type="search" autocomplete="off" placeholder="Name or brand" />
+          <button class="btn btn-accent search-button" type="submit">
+            <i class="fa fa-search" aria-hidden="true"></i> Search
           </button>
         </div>
       </div>
+      <div class="sort">
+        <label for="product-order">Sort by</label>
+        <select id="product-order" v-model="order">
+          <option v-for="(one, key) in orders" :key="key" :value="key">{{ one.name }}</option>
+        </select>
+      </div>
+      <p class="count" role="status">{{ shown.length }} {{ shown.length === 1 ? "product" : "products" }}</p>
+    </form>
+
+    <ul v-if="shown.length" ref="list" class="grid">
+      <li v-for="product in shown" :key="product.id" class="card">
+        <div class="frame"><img :src="picture(product.thumbnail)" alt="" loading="lazy" width="400" height="400" /></div>
+        <div class="text">
+          <h2 class="name">
+            <RouterLink :to="{ name: 'product', params: { id: product.id } }">{{ product.title }}</RouterLink>
+          </h2>
+          <p class="prices">
+            <span class="price">{{ money(product.final_price) }}</span>
+            <s v-if="product.final_price < product.price" class="old-price">{{ money(product.price) }}</s>
+          </p>
+        </div>
+        <button class="add" :aria-label="`Add to cart: ${product.title}`" @click="cart.add(product)">
+          <i class="fa fa-cart-plus" aria-hidden="true"></i>
+        </button>
+      </li>
+    </ul>
+    <div v-else-if="products.length" class="nothing">
+      <p>Nothing here matches "{{ words.trim() }}".</p>
+      <button class="btn" @click="clear">Show all products</button>
     </div>
-    <EnlargedPicture v-if="enlarged" :src="picture(enlarged.thumbnail)" :alt="enlarged.title" @close="enlarged = null" />
-  </div>
+  </section>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
-import EnlargedPicture from "@/components/EnlargedPicture.vue";
 import { useCart } from "@/stores/cart";
 import { money, picture } from "@/api";
 
-defineProps({ products: { type: Array, required: true } });
+const props = defineProps({ products: { type: Array, required: true } });
+
+const orders = {
+  shop: { name: "Shop order", by: () => 0 },
+  cheap: { name: "Price, low to high", by: (a, b) => a.final_price - b.final_price },
+  dear: { name: "Price, high to low", by: (a, b) => b.final_price - a.final_price },
+  discount: { name: "Biggest discount", by: (a, b) => b.discount_percentage - a.discount_percentage },
+  name: { name: "Name, A to Z", by: (a, b) => a.title.localeCompare(b.title, "en") },
+};
 
 const cart = useCart();
-const enlarged = ref(null);
+const field = ref(null);
+const list = ref(null);
+const words = ref("");
+const order = ref("shop");
+
+const shown = computed(() => {
+  const query = words.value.trim().toLowerCase();
+  return props.products
+    .filter((product) => ["title", "description", "category", "brand"].some((name) => product[name].toLowerCase().includes(query)))
+    .sort(orders[order.value].by);
+});
+
+function showResults() {
+  field.value.blur();
+  list.value?.scrollIntoView({ block: "nearest" });
+}
+
+function clear() {
+  words.value = "";
+  field.value.focus();
+}
 </script>
 
 <style scoped>
-.product-card {
-  position: relative;
+#products {
+  scroll-margin-top: calc(var(--bar) + 16px);
 }
-.product-container {
-  position: relative;
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+  margin-bottom: 24px;
 }
-.cart-button {
-  position: absolute;
-  top: 8px;
-  right: 70px;
-  background-color: black;
-  border: none;
-  font-size: 1.5rem;
-  color: #ffffff;
-  opacity: 0;
-  transition: opacity 0.3s, color 0.3s;
-  cursor: pointer;
+.search {
+  flex: 1 1 320px;
+  max-width: 520px;
+}
+.search-row {
+  display: flex;
+}
+.search-row input {
+  min-height: 44px;
+  border-radius: 5px 0 0 5px;
+}
+.search-button {
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 0 5px 5px 0;
+}
+.sort select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #64748b;
   border-radius: 5px;
-  padding: 5px 10px;
-  z-index: 100;
+  background: #fff;
 }
-.cart-button:hover {
-  color: #ffa500;
+.count {
+  margin: 0 0 0 auto;
+  line-height: 44px;
+  color: #525252;
 }
-.product-container:hover .cart-button,
-.cart-button:focus-visible {
-  opacity: 1;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-@media (hover: none) {
-  .cart-button {
-    opacity: 1;
-  }
+.card {
+  position: relative;
 }
-.product-title-hover {
-  transition: text-decoration 0.3s;
+.frame {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f1f1f1;
 }
-.product-title-hover:hover {
-  text-decoration: underline;
-}
-.enlarge-on-hover {
-  transition: transform 0.3s;
-  cursor: pointer;
-}
-.enlarge-on-hover:hover {
-  transform: scale(1.05);
-}
-.picture-button {
-  display: block;
-  width: 80%;
-  height: 130px;
-}
-.picture-button img {
+.frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.3s;
+}
+.card:hover .frame img {
+  transform: scale(1.04);
+}
+.text {
+  padding: 10px 52px 0 0;
+}
+.name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.name a {
+  text-decoration: none;
+}
+.name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.name a:focus-visible {
+  outline: none;
+}
+.name a:focus-visible::after {
+  outline: 3px solid #0056b3;
+  outline-offset: 4px;
+}
+.card:hover .name a {
+  text-decoration: underline;
+}
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 2px 0 0;
+}
+.price {
+  font-weight: 700;
+}
+.add {
+  position: absolute;
+  right: 0;
+  top: calc(100% - 52px);
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  background: #000;
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.add:hover {
+  background: #333;
+  color: #facc15;
+}
+.nothing {
+  padding: 48px 0;
+}
+.nothing p {
+  margin-bottom: 16px;
+}
+@media (min-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 24px;
+  }
+}
+@media (min-width: 1240px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .search {
+    flex-basis: 100%;
+  }
+  .old-price {
+    font-size: 0.875rem;
+  }
 }
 </style>

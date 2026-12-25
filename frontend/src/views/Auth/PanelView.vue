@@ -1,59 +1,28 @@
+<!-- The orders of the signed-in user, by day. -->
 <template>
-  <div class="panel-container">
-    <h1>User Panel</h1>
-    <p>
-      This is your personal panel. Below are your purchased products grouped by
-      day:
-    </p>
+  <div class="panel">
+    <h1 class="page-title">My panel</h1>
+    <p v-if="purchases?.length" class="lead">What you bought, the newest day first.</p>
 
-    <div
-      v-for="(purchases, day) in groupedPurchases"
-      :key="day"
-      class="purchase-day-group">
+    <section v-for="(orders, day) in groupedPurchases" :key="day">
       <h2>{{ day }}</h2>
-      <table class="purchase-table">
-        <thead>
-          <tr>
-            <th>Image</th>
-            <th>Name</th>
-            <th class="hide">Quantity</th>
-            <th class="hide">Price</th>
-            <th class="hide">Purchased At</th>
-            <th v-if="!DEMO">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="purchase in purchases" :key="purchase.id">
-            <td>
-              <img
-                :src="picture(purchase.product.thumbnail)"
-                alt=""
-                class="purchase-item-image" />
-            </td>
-            <td>
-              <router-link
-                :to="{ name: 'product', params: { id: purchase.product.id } }">
-                {{ purchase.product.title }}
-              </router-link>
-            </td>
-            <td class="hide">{{ purchase.quantity }}</td>
-            <td class="hide">{{ money(purchase.price) }}</td>
-            <td class="hide">{{ formatDate(purchase.created_at) }}</td>
-            <td v-if="!DEMO">
-              <button
-                class="details-btn"
-                @click="shipping = purchase.shipping ?? {}; details.showModal()">
-                Shipping Details
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <ul>
+        <li v-for="purchase in orders" :key="purchase.id">
+          <img :src="picture(purchase.product.thumbnail)" alt="" width="64" height="64" />
+          <div class="name">
+            <RouterLink :to="{ name: 'product', params: { id: purchase.product.id } }">{{ purchase.product.title }}</RouterLink>
+            <p>{{ purchase.quantity }} &times; {{ money(purchase.price) }}, bought at {{ time(purchase.created_at) }}</p>
+            <button v-if="!DEMO" class="link" @click="shipping = purchase.shipping ?? {}; details.showModal()">Shipping details</button>
+          </div>
+          <p class="sum">{{ money(purchase.quantity * purchase.price) }}</p>
+        </li>
+      </ul>
+    </section>
 
-    <p v-if="!hasPurchases" style="text-align: center; font-size: 1.5rem">
-      You have no purchased products.
-    </p>
+    <template v-if="purchases && !purchases.length">
+      <p class="lead">You have not bought anything yet.</p>
+      <RouterLink class="btn" to="/">See the products</RouterLink>
+    </template>
 
     <dialog ref="details" class="shipping-box">
       <h3>Shipping Details</h3>
@@ -67,26 +36,26 @@
         <p><strong>Phone:</strong> {{ shipping.phone }}</p>
       </div>
       <p v-else>No shipping details available.</p>
-      <button class="details-btn" @click="details.close()">Close</button>
+      <button class="btn" @click="details.close()">Close</button>
     </dialog>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { RouterLink } from "vue-router";
 import { useMessage } from "@/stores/message";
 import { api, DEMO, money, picture } from "@/api";
 
-const purchases = ref([]);
+const purchases = ref(null);
 const details = ref(null);
 const shipping = ref({});
 
-const formatDate = (date) => new Date(date).toLocaleString("en-GB");
+const time = (date) => new Date(date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 const groupedPurchases = computed(() =>
-  Object.groupBy(purchases.value, (purchase) => new Date(purchase.created_at).toLocaleDateString("en-GB"))
+  Object.groupBy(purchases.value ?? [], (purchase) => new Date(purchase.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))
 );
-const hasPurchases = computed(() => purchases.value.length > 0);
 
 onMounted(async () => {
   try {
@@ -98,70 +67,59 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.panel-container {
-  margin: 0 auto;
-  margin-bottom: 170px;
-  font-family: Arial, sans-serif;
-  padding: 20px;
+.panel {
+  max-width: 760px;
 }
-@media screen and (min-width: 640px) {
-  .panel-container {
-    margin-left: 300px;
-  }
+.lead {
+  margin: 0 0 24px;
 }
-
-@media screen and (max-width: 900px) {
-  .purchase-table {
-    max-width: 300px;
-  }
-  .hide {
-    display: none;
-  }
+section {
+  margin-bottom: 32px;
 }
-
-h1 {
-  font-size: 2rem;
-  text-align: center;
-  margin-top: 50px;
+section h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
 }
-.purchase-table {
-  margin: 20px auto 0;
-  border-collapse: collapse;
+section ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #d4d4d4;
 }
-.purchase-table th,
-.purchase-table td {
-  border: 1px solid #ccc;
-  padding: 10px;
-  text-align: left;
+section li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #d4d4d4;
 }
-.purchase-item-image {
-  width: 70px;
-  height: auto;
-  border-radius: 4px;
+section li img {
+  width: 64px;
+  height: 64px;
   object-fit: cover;
 }
-.details-btn {
-  padding: 6px 12px;
-  background-color: #0b5ed7;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s;
+.name a {
+  font-weight: 600;
 }
-.details-btn:hover {
-  background-color: #0056b3;
+.name a:hover {
+  text-decoration: underline;
+}
+.name p {
+  margin: 0;
+  color: #525252;
+}
+.sum {
+  margin: 0;
+  font-weight: 700;
 }
 .shipping-box {
   margin: auto;
-  padding: 20px;
-  border-radius: 4px;
-  min-width: 300px;
-  text-align: center;
-  background-color: #d4edda;
-  color: #155724;
+  min-width: min(320px, 90vw);
+  padding: 24px;
+  border-radius: 5px;
 }
-.purchase-day-group {
-  margin-bottom: 30px;
+.shipping-box h3 {
+  margin-top: 0;
 }
 </style>

@@ -4,7 +4,7 @@
     <p v-if="DEMO">
       The contact and newsletter forms are off in the demo, because it keeps no personal data. Questions about the project
       are welcome on
-      <a class="contact-link" href="https://github.com/dawidolko/Shop-App-Laravel-Vue/issues" target="_blank" rel="noopener"
+      <a class="link" href="https://github.com/dawidolko/Shop-App-Laravel-Vue/issues" target="_blank" rel="noopener"
         >GitHub</a
       >.
     </p>
@@ -18,7 +18,7 @@
           aria-label="Enter e-mail"
           v-model="subscribeEmail"
           class="input-field" />
-        <button type="submit" class="primary-btn">Subscribe</button>
+        <button type="submit" class="btn">Subscribe</button>
       </form>
     </div>
     <div v-if="!DEMO" class="form-section">
@@ -53,7 +53,7 @@
           v-model="contactForm.message"
           class="input-field"
           required />
-        <button type="submit" class="primary-btn">Send</button>
+        <button type="submit" class="btn">Send</button>
       </form>
     </div>
   </div>
@@ -68,31 +68,13 @@ const { subscribeEmail, contactForm, submitSubscribe, submitContact } = useForms
 
 <style scoped>
 .page-container {
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  margin: 0 auto;
-  max-width: 1200px;
-}
-@media (min-width: 640px) {
-  .page-container {
-    margin-left: 300px;
-    margin-right: auto;
-  }
-}
-.page-title {
-  font-size: 2.5rem;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-.contact-link {
-  color: #0b5ed7;
-  text-decoration: underline;
+  max-width: 860px;
 }
 .form-section {
   margin-bottom: 40px;
 }
 .form-section h2 {
-  font-size: 2rem;
+  font-size: 1.375rem;
   margin-bottom: 10px;
 }
 .form-section p {
@@ -106,17 +88,5 @@ const { subscribeEmail, contactForm, submitSubscribe, submitContact } = useForms
   border: 1px solid #ccc;
   border-radius: 4px;
   margin-bottom: 10px;
-}
-.primary-btn {
-  background-color: #0b5ed7;
-  color: #fff;
-  padding: 10px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1em;
-}
-.primary-btn:hover {
-  background-color: #0056b3;
 }
 </style>

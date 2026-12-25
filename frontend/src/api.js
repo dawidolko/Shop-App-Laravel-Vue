@@ -45,4 +45,10 @@ export class ApiError extends Error {
 /* Pictures under /storage come from Laravel, the free ones of the demo from the pages themselves. */
 export const picture = (path) => (path?.startsWith("/storage/") ? HOST + path : path);
 
-export const money = (amount) => `$\u00a0${Number(amount).toFixed(2)}`;
+export const money = (amount) => Number(amount).toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+/* Categories and brands come as "home-decoration" or "Royal_Mirage"; people read "Home decoration" and "Royal Mirage". */
+export function label(name) {
+  const words = String(name).replace(/[-_]/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

@@ -1,10 +1,14 @@
 <p align="center">
+  <a href="https://shop.dawidolko.pl/"><img src="docs/readme/share-banner.jpg" alt="Shop App: the start page with the search field and the first products, above a band with the name and shop.dawidolko.pl" width="100%"></a>
+</p>
+
+<p align="center">
   <a href="https://www.youtube.com/watch?v=WTi2i2wHPt0"><img src="docs/readme/banner.webp" alt="Shop App: products from the catalogue of the shop" width="100%"></a>
 </p>
 
 # Shop-App-Laravel-Vue
 
-> 🚀 **Modern E-Commerce Shop Application** - An online store with a Laravel API, a Vue.js frontend, and W3.CSS styling
+> 🚀 **Modern E-Commerce Shop Application** - An online store with a Laravel API and a Vue.js frontend
 
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
@@ -20,7 +24,7 @@
 
 Welcome to the **Shop App** repository! This full-stack e-commerce application serves product data from its own Laravel API and displays them in a modern, user-friendly interface. (The first version read the products from an external mock API; the same data now comes from the database seeder.) Built with a powerful Laravel backend and dynamic Vue.js frontend, this project demonstrates professional web development practices for building scalable online stores.
 
-The application features product listing, detailed product pages, shopping cart functionality, checkout, user accounts, and seamless navigation using Vue Router. Styled with the W3.CSS Clothing Store template, this project showcases best practices in API integration, state management, and responsive design implementation.
+The application features product listing, detailed product pages, shopping cart functionality, checkout, user accounts, and seamless navigation using Vue Router. This project showcases best practices in API integration, state management, and responsive design implementation.
 
 ## 📁 Repository Structure
 
@@ -219,7 +223,6 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 - **Vue.js 3** - Progressive JavaScript framework
 - **Vue Router** - Client-side routing
 - **Pinia** - State management
-- **W3.CSS** - Responsive CSS framework
 - **Tailwind CSS** - Utility-first CSS framework
 - **Vite** - Next generation frontend tooling
 
@@ -230,9 +233,8 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 - Dynamic product listing from the Laravel API
 - Browsing by category and by brand, and product search
 - Prices with the discount taken off, the same in the list, the cart and the order
-- Grid-based responsive product display
+- Product grid with four, three or two columns, a search field and sorting by price or name
 - Product images, prices, and descriptions
-- W3.CSS Clothing Store template integration
 
 ### **📄 Product Details**
 
@@ -272,7 +274,7 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 
 ### **📱 Responsive Design**
 
-- Mobile-first W3.CSS template
+- Own styles in `frontend/src/assets/styles/main.css`, on top of the Tailwind reset
 - Fully responsive layouts for all devices
 - Modern CSS Grid and Flexbox
 - Touch-friendly interface elements
@@ -292,7 +294,6 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 - **Laravel Sanctum** - Token authentication
 - **Pinia** - State management library
 - **MySQL** - Relational database management
-- **W3.CSS** - Modern CSS framework
 - **Tailwind CSS** - Utility-first CSS framework
 - **Vite** - Next generation frontend build tool
 - **Composer** - PHP dependency management
@@ -367,7 +368,7 @@ Pinia is configured in the `frontend/src/stores` folder: `auth.js` (user session
 
 ### **1. Browse Products**
 
-Visit the Vue application homepage to see all products retrieved from the API, displayed in a clean W3.CSS-styled layout.
+Visit the Vue application homepage to see all products retrieved from the API. The field above them searches by name, and the list beside it sorts them.
 
 ### **2. View Product Details**
 

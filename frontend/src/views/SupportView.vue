@@ -2,8 +2,7 @@
   <div class="page-container">
     <h1 class="page-title">Support</h1>
     <p class="intro">
-      Welcome to our Support page. We are here to help you with any issues you
-      may encounter.
+      Short answers to the questions people ask most.
     </p>
     <div v-if="!DEMO" class="support-info">
       <h2>Contact Our Support Team</h2>
@@ -18,31 +17,15 @@
       </p>
     </div>
     <div class="help-guides">
-      <h2>Helpful Guides</h2>
-      <div class="guide-cards">
-        <div class="guide-card">
-          <h3>Getting Started</h3>
-          <p>
-            {{ DEMO ? "Learn how to enter as a guest and place an order." : "Learn how to set up your account and make the most of our services." }}
-          </p>
-          <RouterLink to="/help" class="guide-link">Read More</RouterLink>
-        </div>
-        <div class="guide-card">
-          <h3>Account Management</h3>
-          <p>
-            {{ DEMO ? "See what the demo remembers and for how long." : "Discover how to update your profile, change your password, and manage your subscriptions." }}
-          </p>
-          <RouterLink to="/help" class="guide-link">Read More</RouterLink>
-        </div>
-        <div class="guide-card">
-          <h3>Troubleshooting</h3>
-          <p>
-            Find answers to common issues and learn how to resolve them quickly.
-          </p>
-          <RouterLink to="/help" class="guide-link">Read More</RouterLink>
-        </div>
-      </div>
+      <h2>Guides</h2>
+      <ul>
+        <li v-for="guide in guides" :key="guide.title">
+          <RouterLink to="/help" class="link">{{ guide.title }}</RouterLink>
+          <p>{{ guide.text }}</p>
+        </li>
+      </ul>
     </div>
+
     <div v-if="!DEMO" class="contact-section">
       <h2>Need further assistance?</h2>
       <p>
@@ -58,25 +41,23 @@
 import { RouterLink } from "vue-router";
 import company from "@/company";
 import { DEMO } from "@/api";
+
+const guides = [
+  {
+    title: "Getting started",
+    text: DEMO ? "How to enter as a guest and place an order." : "How to set up your account.",
+  },
+  {
+    title: "Account",
+    text: DEMO ? "What the demo remembers and for how long." : "How to change your name and your password.",
+  },
+  { title: "Cart and orders", text: "How to choose products and where to find your orders." },
+];
 </script>
 
 <style scoped>
 .page-container {
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  margin: 0 auto;
-  max-width: 1200px;
-}
-@media (min-width: 640px) {
-  .page-container {
-    margin-left: 300px;
-    margin-right: auto;
-  }
-}
-.page-title {
-  font-size: 2.5rem;
-  margin-bottom: 20px;
-  font-weight: bold;
+  max-width: 860px;
 }
 .intro {
   font-size: 1.1rem;
@@ -89,7 +70,7 @@ import { DEMO } from "@/api";
   margin-bottom: 30px;
 }
 .support-info h2 {
-  font-size: 1.8rem;
+  font-size: 1.375rem;
   margin-bottom: 10px;
 }
 .support-info a {
@@ -103,47 +84,27 @@ import { DEMO } from "@/api";
   margin-bottom: 30px;
 }
 .help-guides h2 {
-  font-size: 1.8rem;
-  margin-bottom: 20px;
+  margin: 0 0 12px;
+  font-size: 1.375rem;
 }
-.guide-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
+.help-guides ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #d4d4d4;
 }
-.guide-card {
-  flex: 1 1 250px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  padding: 15px;
-  background-color: #fff;
-  transition: box-shadow 0.3s;
+.help-guides li {
+  padding: 14px 0;
+  border-bottom: 1px solid #d4d4d4;
 }
-.guide-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-.guide-card h3 {
-  font-size: 1.4rem;
-  margin-bottom: 10px;
-}
-.guide-card p {
-  font-size: 0.95rem;
-  margin-bottom: 15px;
-}
-.guide-link {
-  color: #0b5ed7;
-  text-decoration: none;
-  font-weight: bold;
-}
-.guide-link:hover {
-  text-decoration: underline;
+.help-guides li p {
+  margin: 2px 0 0;
 }
 .contact-section {
   margin-top: 40px;
-  text-align: center;
 }
 .contact-section h2 {
-  font-size: 1.8rem;
+  font-size: 1.375rem;
   margin-bottom: 10px;
 }
 .contact-section a {

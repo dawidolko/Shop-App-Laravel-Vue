@@ -1,110 +1,81 @@
-<!-- The home page: the banner, the search and the whole catalogue. -->
+<!-- The home page: the banner and the whole catalogue. -->
 <template>
-  <main class="flex-1 min-w-0 ml-0 sm:ml-64 pt-4">
-    <div class="w3-content" style="max-width: 1200px">
-      <div class="w3-display-container w3-container">
-        <img src="/hero.webp" alt="" width="1200" height="600" class="hero-picture" />
-        <div class="w3-display-topleft w3-text-white" style="padding: 24px 48px">
-          <h1 class="w3-jumbo hero-title">New arrivals</h1>
-          <p class="w3-hide-small hero-line">COLLECTION 2016</p>
-          <p>
-            <a href="#products" class="w3-button w3-black w3-padding-large w3-large">SHOP NOW</a>
-          </p>
-        </div>
+  <div>
+    <div class="hero">
+      <img src="/hero.webp" alt="" width="1600" height="600" class="hero-picture" />
+      <div class="hero-text">
+        <h1>Phones, laptops, scents and groceries in one shop</h1>
+        <p class="hero-line">{{ products.length ? `${products.length} products in ${categories} categories` : "\u00a0" }}</p>
+        <a href="#products" class="btn btn-accent">See the products</a>
       </div>
-      <div class="search-container">
-        <input
-          ref="field"
-          type="text"
-          v-model="searchQuery"
-          placeholder="Search products..."
-          aria-label="Search products"
-          class="search-input"
-          :class="{ expanded }"
-          :tabindex="expanded ? 0 : -1"
-          @blur="expanded = Boolean(searchQuery)" />
-        <button class="search-icon" aria-label="Search" @click="openSearch">
-          <i class="fa fa-search" aria-hidden="true"></i>
-        </button>
-      </div>
-      <ProductGrid :products="found" />
     </div>
-  </main>
+    <ProductGrid :products="products" />
+  </div>
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import ProductGrid from "@/components/ProductGrid.vue";
 
 const props = defineProps({ products: { type: Array, required: true } });
 
-const field = ref(null);
-const searchQuery = ref("");
-const expanded = ref(false);
-
-function openSearch() {
-  expanded.value = true;
-  field.value.focus();
-}
-
-const found = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase();
-  if (!query) return props.products;
-  return props.products.filter((product) =>
-    ["title", "description", "category", "brand"].some((name) => product[name].toLowerCase().includes(query))
-  );
-});
+const categories = computed(() => new Set(props.products.map((product) => product.category)).size);
 </script>
 
 <style scoped>
-.hero-picture {
-  width: 100%;
-  filter: brightness(0.6);
-}
-.search-container {
+.hero {
+  position: relative;
   display: flex;
-  flex-direction: row-reverse;
   align-items: center;
-  border-radius: 5px;
-  width: fit-content;
-  transition: all 0.3s;
-  margin-bottom: 5px;
-  margin-top: 5px;
-  margin-left: 15px;
-  padding: 10px;
-  background: #facc15;
+  min-height: 280px;
+  margin-bottom: 28px;
+  overflow: hidden;
+  background: #14110f;
 }
-.search-icon {
-  color: black;
-  cursor: pointer;
-  font-size: 1.2rem;
-  margin-right: 15px;
-  transition: transform 0.3s, color 0.3s;
+.hero-picture {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
 }
-.search-icon:hover {
-  color: orange;
-  transform: scale(0.9);
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #14110f 34%, rgba(20, 17, 15, 0.8) 48%, rgba(20, 17, 15, 0) 72%);
 }
-.search-input {
-  border: none;
-  background-color: white;
-  color: black;
-  font-size: 1rem;
-  outline: none;
-  width: 0;
-  transition: width 0.3s;
-  padding: 0;
-  margin-right: 10px;
+.hero-text {
+  position: relative;
+  z-index: 1;
+  max-width: 500px;
+  padding: 28px 40px;
+  color: #fff;
 }
-.search-input.expanded {
-  width: 200px;
+.hero-text h1 {
+  margin: 0 0 8px;
+  font-size: 2.25rem;
+  line-height: 1.2;
 }
 .hero-line {
-  font-size: 36px;
+  margin: 0 0 20px;
 }
-@media (max-width: 600px) {
-  .hero-title {
-    font-size: 36px !important;
+@media (max-width: 860px) {
+  .hero {
+    min-height: 0;
+  }
+  .hero-picture {
+    width: 100%;
+  }
+  .hero::after {
+    background: rgba(20, 17, 15, 0.75);
+  }
+  .hero-text {
+    padding: 24px 20px;
+  }
+  .hero-text h1 {
+    font-size: 1.625rem;
   }
 }
 </style>

@@ -1,155 +1,107 @@
+<!-- The categories beside the page. The one that is open is marked and shows its brands. On a phone they are in the menu. -->
 <template>
-  <nav class="custom-sidebar" aria-label="Categories">
-    <div class="sidebar-content">
-      <h2 class="sidebar-title">Categories</h2>
-      <img src="/shop.svg" alt="" width="152" height="152" class="sidebar-logo" />
-
-      <div
-        v-for="category in categories"
-        :key="category"
-        class="category-item"
-        @mouseenter="open(category)"
-        @focusin="open(category)"
-        @mouseleave="opened = ''">
-        <RouterLink class="category-link" :to="{ name: 'categoryProducts', params: { cat: category } }">
-          {{ category.toUpperCase() }}
-        </RouterLink>
-
-        <transition name="slide">
-          <div v-if="opened === category" class="brands-list">
-            <RouterLink
-              v-for="brand in brands[category]"
-              :key="brand"
-              class="brand-link"
-              :to="{ name: 'brandProducts', params: { brandName: brand } }">
-              {{ brand.toUpperCase() }}
-            </RouterLink>
-          </div>
-        </transition>
-      </div>
-
-      <RouterLink class="sidebar-contact" to="/contact">CONTACT</RouterLink>
-    </div>
+  <nav class="sidebar" aria-labelledby="sidebar-title">
+    <h2 id="sidebar-title">Categories</h2>
+    <ul>
+      <li v-for="category in categories" :key="category">
+        <RouterLink
+          class="category"
+          :class="{ current: category === current }"
+          :to="{ name: 'categoryProducts', params: { cat: category } }"
+          >{{ label(category) }}</RouterLink
+        >
+        <ul v-if="category === current && brands.length" class="brands">
+          <li v-for="brand in brands" :key="brand">
+            <RouterLink class="brand" :to="{ name: 'brandProducts', params: { brandName: brand } }">{{ label(brand) }}</RouterLink>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <RouterLink class="contact" to="/contact">Contact</RouterLink>
   </nav>
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { RouterLink } from "vue-router";
-import { api } from "@/api";
+import { ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import { api, label } from "@/api";
 
 defineProps({ categories: { type: Array, default: () => [] } });
 
-const opened = ref("");
-const brands = ref({});
+const route = useRoute();
+const current = ref("");
+const brands = ref([]);
 
-async function open(category) {
-  opened.value = category;
-  brands.value[category] ??= await api(`/products/brands/${encodeURIComponent(category)}`).catch(() => undefined);
+async function open({ cat, brandName }) {
+  if (brandName && brands.value.includes(brandName)) return;
+  const category = cat ?? (brandName && (await api(`/products/brand/${encodeURIComponent(brandName)}`))[0]?.category) ?? "";
+  brands.value = category ? await api(`/products/brands/${encodeURIComponent(category)}`) : [];
+  current.value = category;
 }
+
+watch(
+  () => route.path,
+  () => open(route.params).catch(() => {}),
+  { immediate: true }
+);
 </script>
 
 <style scoped>
-.custom-sidebar {
-  width: 250px;
-  background-color: #fff;
-  padding: 16px;
-  position: fixed;
-  top: 70px;
-  left: 0;
-  bottom: 70px;
+.sidebar {
+  position: sticky;
+  top: calc(var(--bar) + 24px);
+  flex: 0 0 200px;
+  max-height: calc(100vh - var(--bar) - 48px);
   overflow-y: auto;
-  border-right: 1px solid #e5e5e5;
-  z-index: 0;
 }
-
-.sidebar-title {
-  margin-top: 8px;
-  font-size: 1.25rem;
-  font-weight: bold;
-  text-align: center;
+.sidebar h2 {
+  margin: 0 0 8px;
+  padding-left: 15px;
+  font-size: 1.125rem;
 }
-
-.sidebar-logo {
-  max-width: 65%;
+.sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar a {
   display: block;
-  margin: 0 auto 16px auto;
+  text-decoration: none;
 }
-
-.sidebar-content {
-  font-size: 1rem;
-  color: #4a4a4a;
+.sidebar a:hover {
+  text-decoration: underline;
 }
-
-.category-item {
-  margin-bottom: 12px;
-  position: relative;
-  text-align: center;
+.sidebar a:focus-visible {
+  outline-offset: -3px;
 }
-
-.category-link {
-  display: block;
+.category,
+.contact {
   padding: 8px 12px;
-  text-decoration: none;
-  color: #333;
-  transition: background-color 0.3s;
+  border-left: 3px solid transparent;
 }
-.category-link:hover {
-  background-color: #f5f5f5;
+.category.current {
+  border-left-color: #facc15;
+  font-weight: 600;
 }
-
-.brands-list {
-  padding-left: 20px;
-  margin-top: 4px;
+.brands {
+  padding-bottom: 8px !important;
 }
-
-.brand-link {
-  display: block;
-  padding: 4px 8px;
-  text-decoration: none;
-  color: #555;
+.brand {
+  padding: 4px 12px 4px 27px;
   font-size: 0.9rem;
-  transition: background-color 0.3s;
+  color: #525252;
 }
-.brand-link:hover {
-  background-color: #eaeaea;
+.brand.router-link-active {
+  color: #000;
+  font-weight: 600;
 }
-
-.slide-enter-active,
-.slide-leave-active {
-  transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
-  overflow: hidden;
-}
-.slide-enter-from,
-.slide-leave-to {
-  max-height: 0;
-  opacity: 0;
-}
-.slide-enter-to,
-.slide-leave-from {
-  max-height: 200px;
-  opacity: 1;
-}
-
-.sidebar-contact {
-  display: block;
-  margin-top: 24px;
-  padding: 8px 12px;
-  text-decoration: none;
-  color: #333;
+.contact {
+  margin-top: 12px;
   border-top: 1px solid #e5e5e5;
-  text-align: center;
 }
-
-@media (max-width: 640px) {
-  .custom-sidebar {
+@media (max-width: 860px) {
+  .sidebar {
     display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .slide-enter-active,
-  .slide-leave-active {
-    transition: none;
   }
 }
 </style>

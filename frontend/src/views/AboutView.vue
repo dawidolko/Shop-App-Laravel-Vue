@@ -1,34 +1,30 @@
+<!-- What the shop is. The demo tells the truth about itself instead of the sample text. -->
 <template>
-  <div class="page-container">
-    <h1 class="page-title">About Us</h1>
-    <p v-if="DEMO" class="demo-line">
-      ShopApp is a sample shop made to learn Laravel and Vue. The shop below does not exist.
-    </p>
-    <div class="about-content">
+  <div class="about">
+    <h1 class="page-title">About us</h1>
+    <template v-if="DEMO">
       <p>
-        Welcome to ShopApp, your one-stop destination for the latest trends in
-        fashion, electronics, home essentials, and more. Founded with a passion
-        for quality and customer satisfaction, our mission is to deliver an
-        exceptional online shopping experience that combines convenience,
-        affordability, and style.
+        ShopApp is a sample shop, built with Laravel and Vue during an internship. The shop does not exist: the products,
+        prices and brands are sample data, and nothing can be bought here.
       </p>
       <p>
-        At ShopApp, we carefully curate our collection to offer you products
-        that meet high standards of quality and design. Our dedicated team is
-        constantly on the lookout for emerging trends and innovative brands,
-        ensuring that our inventory remains fresh and exciting.
+        You can still use all of it. Search the products, fill the cart, change the number of pieces and place an order with
+        one click. An order needs no name, no address and no card.
       </p>
       <p>
-        We believe in transparency and strive to provide excellent customer
-        service. Whether you're looking for detailed product information,
-        helpful reviews, or expert advice, our website is designed to empower
-        you to make informed decisions.
+        Everything visitors do is deleted every night. The
+        <a class="link" href="https://github.com/dawidolko/Shop-App-Laravel-Vue" target="_blank" rel="noopener">source code</a>
+        is public.
       </p>
+    </template>
+    <template v-else>
       <p>
-        Thank you for choosing ShopApp. We’re here to make your shopping
-        experience seamless, enjoyable, and inspiring.
+        Welcome to ShopApp, a shop with electronics, fragrances, skincare, groceries and things for your home. We want
+        shopping here to be convenient, affordable and pleasant.
       </p>
-    </div>
+      <p>Whether you need details of a product or advice, this website should help you choose.</p>
+      <p>Thank you for choosing ShopApp.</p>
+    </template>
   </div>
 </template>
 
@@ -37,31 +33,9 @@ import { DEMO } from "@/api";
 </script>
 
 <style scoped>
-.page-container {
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  margin: 0 auto;
-  max-width: 1200px;
-}
-@media (min-width: 640px) {
-  .page-container {
-    margin-left: 300px;
-    margin-right: auto;
-  }
-}
-.page-title {
-  font-size: 2.5rem;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-.demo-line {
-  margin-bottom: 20px;
-  font-weight: 600;
-}
-.about-content p {
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin-bottom: 20px;
-  text-align: justify;
+.about p {
+  max-width: 68ch;
+  margin: 0 0 16px;
+  line-height: 1.7;
 }
 </style>
