@@ -5,12 +5,12 @@
       Welcome to our Support page. We are here to help you with any issues you
       may encounter.
     </p>
-    <div class="support-info">
+    <div v-if="!DEMO" class="support-info">
       <h2>Contact Our Support Team</h2>
       <p>
         You can reach us via email at
-        <a href="mailto:info@ideo.pl"> info@ideo.pl</a>
-        or call us at <strong>+48 17 860 21 86</strong>.
+        <a :href="`mailto:${company.email}`"> {{ company.email }}</a>
+        or call us at <strong>{{ company.phone }}</strong>.
       </p>
       <p>
         For immediate assistance, use our live chat available on our website
@@ -23,41 +23,41 @@
         <div class="guide-card">
           <h3>Getting Started</h3>
           <p>
-            Learn how to set up your account and make the most of our services.
+            {{ DEMO ? "Learn how to enter as a guest and place an order." : "Learn how to set up your account and make the most of our services." }}
           </p>
-          <a href="/help" class="guide-link">Read More</a>
+          <RouterLink to="/help" class="guide-link">Read More</RouterLink>
         </div>
         <div class="guide-card">
           <h3>Account Management</h3>
           <p>
-            Discover how to update your profile, change your password, and
-            manage your subscriptions.
+            {{ DEMO ? "See what the demo remembers and for how long." : "Discover how to update your profile, change your password, and manage your subscriptions." }}
           </p>
-          <a href="/help" class="guide-link">Read More</a>
+          <RouterLink to="/help" class="guide-link">Read More</RouterLink>
         </div>
         <div class="guide-card">
           <h3>Troubleshooting</h3>
           <p>
             Find answers to common issues and learn how to resolve them quickly.
           </p>
-          <a href="/help" class="guide-link">Read More</a>
+          <RouterLink to="/help" class="guide-link">Read More</RouterLink>
         </div>
       </div>
     </div>
-    <div class="contact-section">
+    <div v-if="!DEMO" class="contact-section">
       <h2>Need further assistance?</h2>
       <p>
         If you cannot find the answer you're looking for, please contact our
         support team at
-        <a href="mailto:info@ideo.pl">info@ideo.pl</a>
+        <a :href="`mailto:${company.email}`">{{ company.email }}</a>
       </p>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
-const supportTopics = ref([]);
+import { RouterLink } from "vue-router";
+import company from "@/company";
+import { DEMO } from "@/api";
 </script>
 
 <style scoped>
@@ -93,7 +93,7 @@ const supportTopics = ref([]);
   margin-bottom: 10px;
 }
 .support-info a {
-  color: #007bff;
+  color: #0b5ed7;
   text-decoration: none;
 }
 .support-info a:hover {
@@ -131,7 +131,7 @@ const supportTopics = ref([]);
   margin-bottom: 15px;
 }
 .guide-link {
-  color: #007bff;
+  color: #0b5ed7;
   text-decoration: none;
   font-weight: bold;
 }
@@ -147,7 +147,7 @@ const supportTopics = ref([]);
   margin-bottom: 10px;
 }
 .contact-section a {
-  color: #007bff;
+  color: #0b5ed7;
   text-decoration: none;
 }
 .contact-section a:hover {

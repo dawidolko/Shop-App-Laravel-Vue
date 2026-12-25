@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col min-h-screen">
+  <div class="flex flex-col min-h-screen flex-grow min-w-0">
     <div class="flex flex-grow">
       <MainSection :products="products" />
     </div>
@@ -7,17 +7,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import MainSection from "@/layouts/MainSection.vue";
+import { api } from "@/api";
+import { useMessage } from "@/stores/message";
 
 const products = ref([]);
 
 onMounted(async () => {
   try {
-    const res = await fetch("/api/products");
-    products.value = await res.json();
-  } catch (err) {
-    console.error("Błąd podczas pobierania produktów:", err);
+    products.value = await api("/products");
+  } catch (error) {
+    useMessage().error(error.message);
   }
 });
 </script>

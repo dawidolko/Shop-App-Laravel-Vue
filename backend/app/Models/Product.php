@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -24,6 +25,8 @@ class Product extends Model
         'images',
     ];
 
+    protected $appends = ['final_price'];
+
     /**
      * Column casts - 'images' is stored as JSON in the database.
      */
@@ -40,11 +43,15 @@ class Product extends Model
                     ->withPivot('quantity')
                     ->withTimestamps();
     }
-    
+
+    /** What the customer pays: the price less the discount. */
+    protected function finalPrice(): Attribute
+    {
+        return Attribute::get(fn () => round($this->price * (1 - $this->discount_percentage / 100), 2));
+    }
+
     public function purchases()
     {
         return $this->hasMany(Purchase::class);
     }
-    
-
 }

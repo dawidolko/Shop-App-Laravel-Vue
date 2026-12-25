@@ -211,11 +211,9 @@ APP_URL=http://localhost:8000
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=weather_app
-DB_USERNAME=weather_user
-DB_PASSWORD=weather_password
-
-OPENWEATHER_API_KEY=a0aca8a89948154a4182dcecc780b513
+DB_DATABASE=shop_app
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
 ```
 
 ```bash
@@ -365,24 +363,6 @@ docker compose up -d
 
 - Backend: `php artisan serve --port=8001`
 - Frontend: Edit `vite.config.js` to change port
-
-### Change OpenWeather API Key
-
-**For Docker:**
-Edit `.tools/docker/docker-compose.yml`:
-
-```yaml
-backend:
-  environment:
-    - OPENWEATHER_API_KEY=your_api_key_here
-```
-
-**For Local:**
-Edit `backend/.env`:
-
-```env
-OPENWEATHER_API_KEY=your_api_key_here
-```
 
 ### Enable/Disable PHPMyAdmin (Docker only)
 

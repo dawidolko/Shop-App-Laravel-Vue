@@ -28,6 +28,7 @@ The application features product listing, detailed product pages, shopping cart 
 Shop-App-Laravel-Vue/
 ├── 📁 backend/                       # Laravel backend application
 │   ├── 📁 app/
+│   │   ├── 🛒 Actions/               # PlaceOrder: the basket becomes purchases
 │   │   ├── 🎮 Http/
 │   │   │   ├── Controllers/          # Product, Cart, Checkout, Purchase, Auth, Subscribe, Contact
 │   │   │   └── Requests/             # Validation of the requests
@@ -71,6 +72,7 @@ Shop-App-Laravel-Vue/
 ├── 📁 docs/                          # Project documentation
 ├── 📁 database/                      # ERD diagram, migrations and SQL dump
 ├── 📁 .tools/docker/                 # Docker setup
+├── 📁 deploy/                        # The public demo in one container, see deploy/README.md
 ├── 📦 archive.sh, archive.bat        # Project archiving scripts
 ├── 📝 CHANGELOG                      # Version history
 └── 📖 README.md                      # Main project documentation
@@ -173,7 +175,7 @@ php artisan serve
 
 ```bash
 cd frontend
-npm run dev
+VITE_API_TARGET=http://127.0.0.1:8000 npm run dev
 ```
 
 - Frontend application runs at [http://localhost:5173](http://localhost:5173) (or the port shown in terminal)
@@ -227,6 +229,7 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 
 - Dynamic product listing from the Laravel API
 - Browsing by category and by brand, and product search
+- Prices with the discount taken off, the same in the list, the cart and the order
 - Grid-based responsive product display
 - Product images, prices, and descriptions
 - W3.CSS Clothing Store template integration
@@ -247,8 +250,8 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 
 ### **💳 Checkout and Accounts**
 
-- Registration, login and profile update with Laravel Sanctum tokens
-- Checkout in steps: shipping, invoice and payment details, each saved in its own table (a demonstration, no payment is taken)
+- Registration, login and profile update with Laravel Sanctum tokens that last 30 days; a new password needs the current one and ends the other sessions
+- Checkout in steps: shipping, invoice and payment details, each saved in its own table (a demonstration, no payment is taken). Of the card only the last four digits, the holder and the date are kept
 - Purchase history in the user panel
 - Newsletter sign-up and contact form saved in the database
 
@@ -262,7 +265,7 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 
 ### **📊 State Management**
 
-- Global state management with Pinia (user session)
+- Global state management with Pinia (user session, cart, messages)
 - Persistent cart state across pages
 - Centralized application data flow
 - Reactive state updates
@@ -292,7 +295,6 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 - **W3.CSS** - Modern CSS framework
 - **Tailwind CSS** - Utility-first CSS framework
 - **Vite** - Next generation frontend build tool
-- **Axios** - Promise-based HTTP client
 - **Composer** - PHP dependency management
 - **NPM** - Node.js package management
 
@@ -306,8 +308,9 @@ The frontend retrieves its data from the Laravel API at `http://localhost:8000/a
 | -------- | -------------------------------- | ------- | ------------------------------------ |
 | `POST`   | `/api/register`                  | none    | Create an account.                   |
 | `POST`   | `/api/login`                     | none    | Issue a Sanctum token.               |
-| `POST`   | `/api/logout`                    | sanctum | Revoke the token.                    |
-| `POST`   | `/api/user/update`               | sanctum | Update the account.                  |
+| `POST`   | `/api/demo/login`                | none    | A guest account, in the public demo only. |
+| `POST`   | `/api/logout`                    | sanctum | Revoke the current token.            |
+| `POST`   | `/api/user/update`               | sanctum | Update the account; a new password needs `current_password`. |
 | `GET`    | `/api/products`                  | none    | The catalogue.                       |
 | `GET`    | `/api/products/categories`       | none    | Category list.                       |
 | `GET`    | `/api/products/brands/{category}`| none    | Brands within a category.            |
@@ -316,7 +319,7 @@ The frontend retrieves its data from the Laravel API at `http://localhost:8000/a
 | `GET`    | `/api/products/search`           | none    | Search the catalogue.                |
 | `GET`    | `/api/products/{id}`             | none    | One product.                         |
 | `GET`    | `/api/cart`                      | sanctum | The basket.                          |
-| `POST`   | `/api/cart/add`                  | sanctum | Add a line.                          |
+| `POST`   | `/api/cart/add`                  | sanctum | Add a product, `quantity` pieces or one. |
 | `POST`   | `/api/cart/update-quantity`      | sanctum | Change a quantity.                   |
 | `DELETE` | `/api/cart/{id}`                 | sanctum | Remove a line.                       |
 | `POST`   | `/api/cart/buy`                  | sanctum | Turn the basket into a purchase.     |
@@ -333,7 +336,7 @@ The first version of the application retrieved product data from:
 https://run.mocky.io/v3/3266bd9d-30b5-4ace-bc63-71e411028060
 ```
 
-The same catalogue is now created by `backend/database/seeders/ProductsTableSeeder.php`. The address of the backend is written directly in the Vue components (`http://localhost:8000`), so change it there when the API runs elsewhere.
+The same catalogue is now created by `backend/database/seeders/ProductsTableSeeder.php`. The pages call `/api` on their own address. In development Vite passes the requests on to `VITE_API_TARGET` (`http://backend:80` in Docker); pages served from another host than the API are built with its address in `VITE_API_URL`.
 
 ### **Database Configuration**
 
@@ -354,7 +357,11 @@ The tables and their relations:
 
 ### **State Management Setup**
 
-Pinia is configured in the `frontend/src/stores` folder (`auth.js`) and manages the shared state of the user session.
+Pinia is configured in the `frontend/src/stores` folder: `auth.js` (user session), `cart.js` (cart on the server or in the browser) and `message.js` (the message box).
+
+### **Tests**
+
+`cd backend && php artisan test` runs on SQLite in memory and needs no database server.
 
 ## 📖 Usage Guide
 

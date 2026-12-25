@@ -5,11 +5,9 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
+/** The 30 made-up products. The public demo shows free pictures instead (CREDITS.md), one for each product. */
 class ProductsTableSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $products = [
@@ -67,7 +65,7 @@ class ProductsTableSeeder extends Seeder
             ],
             [
                 "id" => 4,
-                "title" => "OPPOF19",
+                "title" => "OPPO F19",
                 "description" => "OPPO F19 is officially announced on April 2021.",
                 "price" => 280,
                 "discountPercentage" => 17.91,
@@ -79,8 +77,7 @@ class ProductsTableSeeder extends Seeder
                 "images" => [
                     "/storage/product4v2.webp",
                     "/storage/product4v3.webp",
-                    "/storage/product4v4.webp",
-                    "/storage/product4v5.webp"
+                    "/storage/product4v4.webp"
                 ]
             ],
             [
@@ -194,7 +191,7 @@ class ProductsTableSeeder extends Seeder
             ],
             [
                 "id" => 11,
-                "title" => "perfume Oil",
+                "title" => "Perfume Oil",
                 "description" => "Mega Discount, Impression of Acqua Di Gio by GiorgioArmani concentrated attar perfume Oil",
                 "price" => 13,
                 "discountPercentage" => 8.4,
@@ -270,7 +267,7 @@ class ProductsTableSeeder extends Seeder
             [
                 "id" => 16,
                 "title" => "Hyaluronic Acid Serum",
-                "description" => "L'OrÃ©al Paris introduces Hyaluron Expert Replumping Serum formulated with 1.5% Hyaluronic Acid",
+                "description" => "L'Oréal Paris introduces Hyaluron Expert Replumping Serum formulated with 1.5% Hyaluronic Acid",
                 "price" => 19,
                 "discountPercentage" => 13.31,
                 "rating" => 4.83,
@@ -344,7 +341,7 @@ class ProductsTableSeeder extends Seeder
             ],
             [
                 "id" => 21,
-                "title" => "- Daal Masoor 500 grams",
+                "title" => "Daal Masoor 500 grams",
                 "description" => "Fine quality Branded Product Keep in a cool and dry place",
                 "price" => 20,
                 "discountPercentage" => 4.81,
@@ -374,7 +371,7 @@ class ProductsTableSeeder extends Seeder
             ],
             [
                 "id" => 23,
-                "title" => "Orange Essence Food Flavou",
+                "title" => "Orange Essence Food Flavour",
                 "description" => "Specifications of Orange Essence Food Flavour For Cakes and Baking Food Item",
                 "price" => 14,
                 "discountPercentage" => 8.04,
@@ -495,6 +492,10 @@ class ProductsTableSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
+            if (config('demo.enabled')) {
+                $product['thumbnail'] = "/products/{$product['id']}.webp";
+                $product['images'] = [$product['thumbnail']];
+            }
             DB::table('products')->insert([
                 'id' => $product['id'],
                 'title' => $product['title'],

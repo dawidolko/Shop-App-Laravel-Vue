@@ -1,30 +1,31 @@
 <template>
   <div class="app-wrapper">
-    <Navbar />
+    <Navbar :categories="categories" />
+    <DemoNotice v-if="DEMO" />
     <main class="app-main">
       <Sidebar :categories="categories" />
-      <RouterView />
+      <RouterView :key="route.path" />
     </main>
     <Footer />
+    <MessageBox />
   </div>
 </template>
 
 <script setup>
+import { onMounted, ref } from "vue";
+import { RouterView, useRoute } from "vue-router";
+import DemoNotice from "@/components/DemoNotice.vue";
+import MessageBox from "@/components/MessageBox.vue";
 import Navbar from "@/layouts/Navbar.vue";
 import Sidebar from "@/layouts/Sidebar.vue";
 import Footer from "@/layouts/Footer.vue";
-import { RouterView } from "vue-router";
-import { ref, onMounted } from "vue";
+import { api, DEMO } from "@/api";
 
+const route = useRoute();
 const categories = ref([]);
 
 onMounted(async () => {
-  try {
-    const res = await fetch("/api/products/categories");
-    categories.value = await res.json();
-  } catch (err) {
-    console.error("Błąd podczas pobierania kategorii:", err);
-  }
+  categories.value = await api("/products/categories").catch(() => []);
 });
 </script>
 

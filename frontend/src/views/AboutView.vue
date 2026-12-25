@@ -1,9 +1,12 @@
 <template>
   <div class="page-container">
     <h1 class="page-title">About Us</h1>
+    <p v-if="DEMO" class="demo-line">
+      ShopApp is a sample shop made to learn Laravel and Vue. The shop below does not exist.
+    </p>
     <div class="about-content">
       <p>
-        Welcome to ShopApp – your one-stop destination for the latest trends in
+        Welcome to ShopApp, your one-stop destination for the latest trends in
         fashion, electronics, home essentials, and more. Founded with a passion
         for quality and customer satisfaction, our mission is to deliver an
         exceptional online shopping experience that combines convenience,
@@ -29,7 +32,9 @@
   </div>
 </template>
 
-<script setup></script>
+<script setup>
+import { DEMO } from "@/api";
+</script>
 
 <style scoped>
 .page-container {
@@ -48,6 +53,10 @@
   font-size: 2.5rem;
   font-weight: bold;
   margin-bottom: 20px;
+}
+.demo-line {
+  margin-bottom: 20px;
+  font-weight: 600;
 }
 .about-content p {
   font-size: 1.1rem;

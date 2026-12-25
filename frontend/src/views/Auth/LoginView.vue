@@ -1,11 +1,19 @@
 <template>
-  <main class="auth-container" style="margin-bottom: 170px">
-    <h1 class="title">Login to your account</h1>
-    <form @submit.prevent="submitLogin" class="auth-form">
+  <div class="auth-container" style="margin-bottom: 170px">
+    <h1 class="title">{{ DEMO ? "Look around as a guest" : "Login to your account" }}</h1>
+    <form v-if="DEMO" @submit.prevent="submitLogin" class="auth-form">
+      <button type="submit" class="primary-btn">Enter the demo</button>
+      <p class="info-link">
+        No password is needed. You get an account of your own with one past order, and it is deleted tonight.
+      </p>
+    </form>
+    <form v-else @submit.prevent="submitLogin" class="auth-form">
       <div class="form-group">
         <input
-          type="text"
+          type="email"
+          autocomplete="email"
           placeholder="Email"
+          aria-label="Email"
           v-model="formData.email"
           class="input-field" />
         <p v-if="errors.email" class="error">{{ errors.email[0] }}</p>
@@ -14,13 +22,14 @@
         <input
           type="password"
           placeholder="Password"
+          aria-label="Password"
           v-model="formData.password"
           class="input-field" />
         <p v-if="errors.password" class="error">{{ errors.password[0] }}</p>
       </div>
       <button type="submit" class="primary-btn">Login</button>
     </form>
-    <div class="info-link">
+    <div v-if="!DEMO" class="info-link">
       <p>
         Don't have an account?
         <RouterLink :to="{ name: 'register' }" class="link"
@@ -29,59 +38,36 @@
       </p>
     </div>
 
-    <!-- Modal -->
-    <div v-if="showModal" class="modal-overlay" @click="closeModal">
-      <div class="modal-content" :class="modalType" @click.stop>
-        <p>{{ modalMessage }}</p>
-        <button class="modal-close" @click="closeModal">Close</button>
-      </div>
-    </div>
-  </main>
+  </div>
 </template>
 
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { computed, reactive } from "vue";
+import { RouterLink, useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
-import { useRouter, RouterLink } from "vue-router";
+import { useMessage } from "@/stores/message";
+import { DEMO } from "@/api";
 
-const authStore = useAuthStore();
+const auth = useAuthStore();
 const router = useRouter();
-
-const formData = reactive({
-  email: "",
-  password: "",
-});
-const errors = computed(() => authStore.errors || {});
-
-const showModal = ref(false);
-const modalMessage = ref("");
-const modalType = ref("");
+const message = useMessage();
+const formData = reactive({ email: "", password: "" });
+const errors = computed(() => auth.errors);
 
 async function submitLogin() {
-  await authStore.authenticate("login", formData);
-  if (Object.keys(authStore.errors).length > 0) {
-    modalMessage.value = "Invalid credentials";
-    modalType.value = "error";
-    showModal.value = true;
-  } else {
-    modalMessage.value = "Logged in successfully";
-    modalType.value = "success";
-    showModal.value = true;
-    setTimeout(() => {
-      showModal.value = false;
-      router.push({ name: "home" });
-    }, 2000);
+  try {
+    await auth.signIn(DEMO ? "/demo/login" : "/login", DEMO ? {} : formData);
+    await router.push({ name: "home" });
+    message.success(DEMO ? "Welcome! You are a guest with an account of your own." : "Logged in successfully");
+  } catch (error) {
+    message.error(error.message);
   }
-}
-
-function closeModal() {
-  showModal.value = false;
 }
 </script>
 
 <style scoped>
 .auth-container {
-  width: 50%;
+  width: min(100%, 520px);
   margin: 0 auto;
   padding: 20px;
   font-family: Arial, sans-serif;
@@ -118,14 +104,14 @@ function closeModal() {
 }
 
 .error {
-  color: #ff0000;
+  color: #c00000;
   font-size: 0.8em;
   margin-top: 5px;
 }
 
 .primary-btn {
   padding: 10px;
-  background-color: #007bff;
+  background-color: #0b5ed7;
   color: #fff;
   font-size: 1em;
   border: none;
@@ -143,7 +129,7 @@ function closeModal() {
 }
 
 .info-link .link {
-  color: #007bff;
+  color: #0b5ed7;
   text-decoration: none;
   font-weight: bold;
 }
@@ -152,43 +138,8 @@ function closeModal() {
   text-decoration: underline;
 }
 
-/* Modal styles */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
 
-.modal-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-  min-width: 300px;
-  text-align: center;
-}
 
-.modal-content.error {
-  background-color: #f8d7da;
-  color: #721c24;
-}
 
-.modal-content.success {
-  background-color: #d4edda;
-  color: #155724;
-}
 
-.modal-close {
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: none;
-  background: #ccc;
-  cursor: pointer;
-}
 </style>

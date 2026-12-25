@@ -19,15 +19,15 @@
             <th class="hide">Quantity</th>
             <th class="hide">Price</th>
             <th class="hide">Purchased At</th>
-            <th>Actions</th>
+            <th v-if="!DEMO">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="purchase in purchases" :key="purchase.id">
             <td>
               <img
-                :src="fullImagePath(purchase.product.thumbnail)"
-                alt="Product Image"
+                :src="picture(purchase.product.thumbnail)"
+                alt=""
                 class="purchase-item-image" />
             </td>
             <td>
@@ -37,12 +37,12 @@
               </router-link>
             </td>
             <td class="hide">{{ purchase.quantity }}</td>
-            <td class="hide">${{ purchase.price }}</td>
+            <td class="hide">{{ money(purchase.price) }}</td>
             <td class="hide">{{ formatDate(purchase.created_at) }}</td>
-            <td>
+            <td v-if="!DEMO">
               <button
                 class="details-btn"
-                @click="showShippingDetails(purchase)">
+                @click="shipping = purchase.shipping ?? {}; details.showModal()">
                 Shipping Details
               </button>
             </td>
@@ -55,108 +55,45 @@
       You have no purchased products.
     </p>
 
-    <!-- Modal for shipping details -->
-    <div v-if="showModal" class="modal-overlay" @click="closeModal">
-      <div class="modal-content" :class="modalType" @click.stop>
-        <h3>Shipping Details</h3>
-        <div v-if="currentShipping">
-          <p>
-            <strong>Name:</strong> {{ currentShipping.first_name }}
-            {{ currentShipping.last_name }}
-          </p>
-          <p><strong>Address:</strong> {{ currentShipping.address }}</p>
-          <p><strong>City:</strong> {{ currentShipping.city }}</p>
-          <p><strong>State:</strong> {{ currentShipping.state }}</p>
-          <p><strong>Postal Code:</strong> {{ currentShipping.postal_code }}</p>
-          <p><strong>Country:</strong> {{ currentShipping.country }}</p>
-          <p><strong>Phone:</strong> {{ currentShipping.phone }}</p>
-        </div>
-        <div v-else>
-          <p>No shipping details available.</p>
-        </div>
-        <button class="modal-close" @click="closeModal">Close</button>
+    <dialog ref="details" class="shipping-box">
+      <h3>Shipping Details</h3>
+      <div v-if="shipping.address">
+        <p><strong>Name:</strong> {{ shipping.first_name }} {{ shipping.last_name }}</p>
+        <p><strong>Address:</strong> {{ shipping.address }}</p>
+        <p><strong>City:</strong> {{ shipping.city }}</p>
+        <p><strong>State:</strong> {{ shipping.state }}</p>
+        <p><strong>Postal Code:</strong> {{ shipping.postal_code }}</p>
+        <p><strong>Country:</strong> {{ shipping.country }}</p>
+        <p><strong>Phone:</strong> {{ shipping.phone }}</p>
       </div>
-    </div>
+      <p v-else>No shipping details available.</p>
+      <button class="details-btn" @click="details.close()">Close</button>
+    </dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import { useAuthStore } from "@/stores/auth";
+import { computed, onMounted, ref } from "vue";
+import { useMessage } from "@/stores/message";
+import { api, DEMO, money, picture } from "@/api";
 
-const authStore = useAuthStore();
 const purchases = ref([]);
+const details = ref(null);
+const shipping = ref({});
 
-const showModal = ref(false);
-const modalType = ref("success");
-const currentShipping = ref(null);
+const formatDate = (date) => new Date(date).toLocaleString("en-GB");
 
-function fullImagePath(path) {
-  if (!path) return "";
-  return "http://localhost:8000" + path.replace("//", "/");
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return "";
-  const date = new Date(dateStr);
-  return date.toLocaleString();
-}
-
-async function fetchPurchases() {
-  if (!authStore.user) {
-    openModal("You must be logged in", "error");
-    return;
-  }
-  try {
-    const res = await fetch("/api/purchases", {
-      headers: {
-        authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      openModal(data.message || "Error fetching purchases", "error");
-      return;
-    }
-    purchases.value = data;
-  } catch (error) {
-    openModal("Error fetching purchases", "error");
-  }
-}
-
-function openModal(message, type = "error") {
-  modalType.value = type;
-  showModal.value = true;
-}
-
-function closeModal() {
-  showModal.value = false;
-  currentShipping.value = null;
-}
-
-function showShippingDetails(purchase) {
-  currentShipping.value = purchase.shipping || null;
-  openModal("", "success");
-}
-
-const groupedPurchases = computed(() => {
-  const groups = {};
-  purchases.value.forEach((purchase) => {
-    const date = new Date(purchase.created_at).toLocaleDateString();
-    if (!groups[date]) {
-      groups[date] = [];
-    }
-    groups[date].push(purchase);
-  });
-  return groups;
-});
-
-const hasPurchases = computed(
-  () => Object.keys(groupedPurchases.value).length > 0
+const groupedPurchases = computed(() =>
+  Object.groupBy(purchases.value, (purchase) => new Date(purchase.created_at).toLocaleDateString("en-GB"))
 );
+const hasPurchases = computed(() => purchases.value.length > 0);
 
-onMounted(() => {
-  fetchPurchases();
+onMounted(async () => {
+  try {
+    purchases.value = await api("/purchases");
+  } catch (error) {
+    useMessage().error(error.message);
+  }
 });
 </script>
 
@@ -166,11 +103,6 @@ onMounted(() => {
   margin-bottom: 170px;
   font-family: Arial, sans-serif;
   padding: 20px;
-}
-.hide {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 @media screen and (min-width: 640px) {
   .panel-container {
@@ -210,7 +142,7 @@ h1 {
 }
 .details-btn {
   padding: 6px 12px;
-  background-color: #007bff;
+  background-color: #0b5ed7;
   color: #fff;
   border: none;
   border-radius: 4px;
@@ -220,39 +152,14 @@ h1 {
 .details-btn:hover {
   background-color: #0056b3;
 }
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-.modal-content {
-  background: #fff;
+.shipping-box {
+  margin: auto;
   padding: 20px;
   border-radius: 4px;
   min-width: 300px;
   text-align: center;
-}
-.modal-content.success {
   background-color: #d4edda;
   color: #155724;
-}
-.modal-content.error {
-  background-color: #f8d7da;
-  color: #721c24;
-}
-.modal-close {
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: none;
-  background: #ccc;
-  cursor: pointer;
 }
 .purchase-day-group {
   margin-bottom: 30px;

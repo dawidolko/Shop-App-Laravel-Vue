@@ -200,23 +200,21 @@
       </form>
     </div>
 
-    <!-- Modal -->
-    <div v-if="showModal" class="modal-overlay" @click="closeModal">
-      <div class="modal-content" :class="modalType" @click.stop>
-        <p>{{ modalMessage }}</p>
-        <button class="modal-close" @click="closeModal">Close</button>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import { useCart } from "@/stores/cart";
+import { useMessage } from "@/stores/message";
+import { api } from "@/api";
 
 const router = useRouter();
 const authStore = useAuthStore();
+const cart = useCart();
+const message = useMessage();
 const userEmail = computed(() => (authStore.user ? authStore.user.email : ""));
 
 const currentStep = ref(1);
@@ -248,9 +246,6 @@ const payment = reactive({
   expiration_date: "",
   ccv: "",
 });
-const showModal = ref(false);
-const modalMessage = ref("");
-const modalType = ref("");
 
 function goToNextStep() {
   if (currentStep.value === 2 && copyShipping.value) {
@@ -278,10 +273,6 @@ function copyShippingDetails() {
 }
 
 async function submitCheckout() {
-  if (!authStore.user) {
-    openModal("You must be logged in to complete purchase", "error");
-    return;
-  }
   /*
    * Check the card expiry date
    */
@@ -293,82 +284,24 @@ async function submitCheckout() {
     parseInt(expYear) < currentYear ||
     (parseInt(expYear) === currentYear && parseInt(expMonth) < currentMonth)
   ) {
-    openModal("Card expiration date cannot be in the past", "error");
+    message.error("Card expiration date cannot be in the past");
     return;
   }
-  const payload = {
-    shipping: { ...shipping },
-    invoice: { ...invoice, email: userEmail.value },
-    payment: { ...payment },
-  };
   try {
-    const res = await fetch("/api/checkout", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      openModal("Purchase successful!", "success");
-      router.push({ name: "home" });
-    } else {
-      openModal(data.message || "Error processing checkout", "error");
-    }
+    await api("/checkout", { body: { shipping, invoice, payment } });
+    await cart.load();
+    await router.push({ name: "home" });
+    message.success("Purchase successful!");
   } catch (error) {
-    openModal("Error processing checkout", "error");
+    message.error(error.message);
   }
 }
 
-function openModal(message, type = "error") {
-  modalMessage.value = message;
-  modalType.value = type;
-  showModal.value = true;
-}
-
-function closeModal() {
-  showModal.value = false;
-  modalMessage.value = "";
-  modalType.value = "";
-}
-
-async function checkCart() {
-  let empty = true;
-  if (authStore.user) {
-    try {
-      const res = await fetch("/api/cart", {
-        headers: {
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.length > 0) {
-          empty = false;
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching cart", error);
-    }
-  } else {
-    const guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-    if (guestCart.length > 0) {
-      empty = false;
-    }
-  }
-  return empty;
-}
-
-onMounted(async () => {
-  if (await checkCart()) {
-    cartEmpty.value = true;
-    openModal("Cart is empty", "error");
-    setTimeout(() => {
-      router.push({ name: "cart" });
-    }, 3000);
-  }
+onMounted(() => {
+  if (cart.items.length) return;
+  cartEmpty.value = true;
+  message.error("Cart is empty");
+  router.push({ name: "cart" });
 });
 </script>
 
@@ -463,39 +396,5 @@ onMounted(async () => {
 }
 .secondary-btn:hover {
   background-color: #bbb;
-}
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-.modal-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-  min-width: 300px;
-  text-align: center;
-}
-.modal-content.error {
-  background-color: #f8d7da;
-  color: #721c24;
-}
-.modal-content.success {
-  background-color: #d4edda;
-  color: #155724;
-}
-.modal-close {
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: none;
-  background: #ccc;
-  cursor: pointer;
 }
 </style>

@@ -4,6 +4,32 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 
 ## Unreleased
 
+### Added
+- Public demo in one container (`deploy/`): a guest account at one click, an order without personal data, reset every night.
+- Categories and the contact page in the menu on a phone.
+- Tests for the catalogue, the cart, orders, accounts and the demo.
+
+### Changed
+- The list, the cart and the order use the price with the discount. Before, only the product page showed it and the order charged the full price.
+- The checkout no longer saves the card number and the security code. A migration deletes the saved ones and keeps the last four digits.
+- A new password needs the current one and ends every other session. A session lasts 30 days, and logging out ends only the current one.
+- Sign-in attempts and requests are limited per address.
+- A cart filled before signing in moves to the account.
+- Fonts, icons and the banner come from the application, not from other servers. The banner has a new photo with a known licence.
+- The pages call the API on their own address, or on the one in `VITE_API_URL`.
+
+### Removed
+- A foreign API key from the Docker manual.
+
+### Fixed
+- The product search of the API answered "not found".
+- The chosen quantity was ignored when a signed-in user added a product.
+- Two quick clicks could place one order twice, and a failed checkout left a transaction open.
+- An old session made the API answer with an error page.
+- The login no longer tells whether an address has an account.
+- Categories, brands, pictures and questions work with the keyboard, and the pages no longer start under the menu.
+- The product OPPO F19 pointed to a picture that does not exist.
+
 ## 1.1 (2026-12-07)
 
 The shop moves its backend to Laravel 12, replaces watermarked photos and gets the shared accessibility panel.

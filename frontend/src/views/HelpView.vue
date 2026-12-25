@@ -7,10 +7,10 @@
     </p>
     <div class="faq-section">
       <div v-for="(faq, index) in faqs" :key="index" class="faq-item">
-        <div class="faq-question" @click="toggleFaq(index)">
+        <button class="faq-question" :aria-expanded="faq.open" @click="toggleFaq(index)">
           <span>{{ faq.question }}</span>
-          <i :class="faq.open ? 'fa fa-chevron-up' : 'fa fa-chevron-down'"></i>
-        </div>
+          <i :class="faq.open ? 'fa fa-chevron-up' : 'fa fa-chevron-down'" aria-hidden="true"></i>
+        </button>
         <div v-show="faq.open" class="faq-answer">
           <p>{{ faq.answer }}</p>
         </div>
@@ -21,8 +21,33 @@
 
 <script setup>
 import { ref } from "vue";
+import { DEMO } from "@/api";
 
-const faqs = ref([
+const demoFaqs = [
+  {
+    question: "How do I get an account?",
+    answer: "Open Login and choose 'Enter the demo'. You get a guest account of your own, without a password.",
+    open: false,
+  },
+  {
+    question: "How do I add products to my cart?",
+    answer:
+      "Browse our products and click on the 'Add to cart' button. You can adjust the quantity in your cart before you buy.",
+    open: false,
+  },
+  {
+    question: "What happens when I buy something?",
+    answer: "The order appears in My panel. Nothing is charged, nothing is sent and nobody asks for your address.",
+    open: false,
+  },
+  {
+    question: "How long does the demo remember me?",
+    answer: "Until the night. Then all guests, carts and orders are deleted.",
+    open: false,
+  },
+];
+
+const shopFaqs = [
   {
     question: "How do I register an account?",
     answer:
@@ -59,7 +84,9 @@ const faqs = ref([
       "Go to the Settings page from your user panel and update your name, password, and other details.",
     open: false,
   },
-]);
+];
+
+const faqs = ref(DEMO ? demoFaqs : shopFaqs);
 
 function toggleFaq(index) {
   faqs.value[index].open = !faqs.value[index].open;
@@ -92,6 +119,8 @@ h1 {
   overflow: hidden;
 }
 .faq-question {
+  width: 100%;
+  text-align: left;
   background-color: #f7f7f7;
   padding: 15px;
   cursor: pointer;

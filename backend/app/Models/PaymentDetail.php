@@ -11,10 +11,9 @@ class PaymentDetail extends Model
 
     protected $fillable = [
         'user_id',
-        'card_number',
+        'card_last_four',
         'card_holder',
         'expiration_date',
-        'ccv'
     ];
 
     public function user()

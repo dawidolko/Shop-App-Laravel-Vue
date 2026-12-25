@@ -1,92 +1,51 @@
 <template>
-  <nav class="custom-sidebar">
+  <nav class="custom-sidebar" aria-label="Categories">
     <div class="sidebar-content">
-      <h3>Categories</h3>
-      <img src="../assets/logo.jpg" alt="Logo" class="sidebar-logo" />
+      <h2 class="sidebar-title">Categories</h2>
+      <img src="/shop.svg" alt="" width="152" height="152" class="sidebar-logo" />
 
       <div
-        v-for="(category, index) in categories"
-        :key="index"
+        v-for="category in categories"
+        :key="category"
         class="category-item"
-        @mouseenter="showBrands(category)"
-        @mouseleave="hideBrands(category)">
-        <a href="#" class="category-link" @click.prevent="goCategory(category)">
+        @mouseenter="open(category)"
+        @focusin="open(category)"
+        @mouseleave="opened = ''">
+        <RouterLink class="category-link" :to="{ name: 'categoryProducts', params: { cat: category } }">
           {{ category.toUpperCase() }}
-        </a>
+        </RouterLink>
 
         <transition name="slide">
-          <div v-if="expandedCategories.includes(category)" class="brands-list">
-            <a
-              v-for="(brand, idx) in brandsByCategory[category]"
-              :key="idx"
-              href="#"
+          <div v-if="opened === category" class="brands-list">
+            <RouterLink
+              v-for="brand in brands[category]"
+              :key="brand"
               class="brand-link"
-              @click.prevent="goBrand(brand)">
+              :to="{ name: 'brandProducts', params: { brandName: brand } }">
               {{ brand.toUpperCase() }}
-            </a>
+            </RouterLink>
           </div>
         </transition>
       </div>
 
-      <RouterLink class="sidebar-contact" to="/contact"> CONTACT </RouterLink>
+      <RouterLink class="sidebar-contact" to="/contact">CONTACT</RouterLink>
     </div>
   </nav>
 </template>
 
 <script setup>
-import { ref, defineProps } from "vue";
-import { useRouter } from "vue-router";
+import { ref } from "vue";
+import { RouterLink } from "vue-router";
+import { api } from "@/api";
 
-const props = defineProps({
-  categories: {
-    type: Array,
-    default: () => [],
-  },
-});
+defineProps({ categories: { type: Array, default: () => [] } });
 
-const router = useRouter();
-const expandedCategories = ref([]);
-const brandsByCategory = ref({});
+const opened = ref("");
+const brands = ref({});
 
-async function fetchBrands(category) {
-  try {
-    const res = await fetch(
-      `/api/products/brands/${encodeURIComponent(category)}`
-    );
-    if (res.ok) {
-      const data = await res.json();
-      brandsByCategory.value[category] = data;
-    }
-  } catch (error) {
-    console.error("Error fetching brands for category:", category, error);
-  }
-}
-
-function showBrands(category) {
-  if (!expandedCategories.value.includes(category)) {
-    expandedCategories.value.push(category);
-    fetchBrands(category);
-  }
-}
-
-function hideBrands(category) {
-  expandedCategories.value = expandedCategories.value.filter(
-    (c) => c !== category
-  );
-}
-async function goCategory(category) {
-  await router.push({
-    name: "categoryProducts",
-    params: { cat: category },
-  });
-  window.location.reload();
-}
-async function goBrand(brand) {
-  await router.push({
-    name: "brandProducts",
-    params: { brandName: brand },
-  });
-  window.location.reload();
+async function open(category) {
+  opened.value = category;
+  brands.value[category] ??= await api(`/products/brands/${encodeURIComponent(category)}`).catch(() => undefined);
 }
 </script>
 
@@ -104,7 +63,7 @@ async function goBrand(brand) {
   z-index: 0;
 }
 
-.sidebar-content h3 {
+.sidebar-title {
   margin-top: 8px;
   font-size: 1.25rem;
   font-weight: bold;
@@ -185,6 +144,12 @@ async function goBrand(brand) {
 @media (max-width: 640px) {
   .custom-sidebar {
     display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-enter-active,
+  .slide-leave-active {
+    transition: none;
   }
 }
 </style>

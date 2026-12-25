@@ -1,4 +1,4 @@
-// src/router/index.js
+/* The pages. The public demo has no page with a form for personal data: registration, settings and the checkout. */
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
 import RegisterView from "@/views/Auth/RegisterView.vue";
@@ -15,7 +15,9 @@ import ErrorView from "@/views/ErrorView.vue";
 import SettingsView from "@/views/Auth/SettingsView.vue";
 import PanelView from "@/views/Auth/PanelView.vue";
 
+import { DEMO } from "@/api";
 import { useAuthStore } from "@/stores/auth";
+import { useMessage } from "@/stores/message";
 
 const routes = [
   { path: "/", name: "home", component: HomeView },
@@ -68,9 +70,17 @@ const routes = [
   },
 ];
 
+const offInDemo = { register: "login", settings: "home", checkout: "cart" };
+if (DEMO) {
+  for (const route of routes) {
+    if (offInDemo[route.name]) Object.assign(route, { redirect: { name: offInDemo[route.name] }, meta: {} });
+  }
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+  scrollBehavior: (to, from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
 });
 
 router.beforeEach(async (to) => {
@@ -80,10 +90,8 @@ router.beforeEach(async (to) => {
     return { name: "home" };
   }
   if (to.meta.requiresAuth && !authStore.user) {
-    authStore.modalMessage = "You must be logged in";
-    authStore.modalType = "error";
-    authStore.showModal = true;
-    return { name: "home" };
+    useMessage().error("You must be logged in");
+    return { name: "login" };
   }
 });
 

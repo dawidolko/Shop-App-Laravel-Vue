@@ -1,70 +1,39 @@
-// src/stores/auth.js
+/* Who is signed in. The token stays in localStorage and the user is asked for once in a visit. */
 import { defineStore } from "pinia";
+import { api } from "@/api";
+import { useCart } from "@/stores/cart";
 
 export const useAuthStore = defineStore("authStore", {
-  state: () => ({
-    user: null,
-    errors: {},
-  }),
+  state: () => ({ user: null, asked: false, errors: {} }),
   actions: {
-    /******************* Get authenticated user *******************/
     async getUser() {
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          const res = await fetch("/api/user", {
-            headers: {
-              authorization: `Bearer ${token}`,
-            },
-          });
-          if (!res.ok) {
-            console.error("Unauthorized: token may be invalid or expired");
-            this.user = null;
-            return;
-          }
-          const data = await res.json();
-          this.user = data;
-        } catch (error) {
-          console.error("Error fetching user:", error);
-          this.user = null;
-        }
-      }
+      if (this.asked) return;
+      this.asked = true;
+      if (localStorage.getItem("token")) this.user = await api("/user").catch(() => null);
+      await useCart().load().catch(() => {});
     },
-    /******************* Login or Register user *******************/
-    async authenticate(apiRoute, formData) {
-      const res = await fetch(`/api/${apiRoute}`, {
-        method: "post",
-        body: JSON.stringify(formData),
-      });
-      const data = await res.json();
-
-      if (data.errors) {
-        this.errors = data.errors;
-      } else {
-        this.errors = {};
+    async signIn(path, fields = {}) {
+      this.errors = {};
+      try {
+        const data = await api(path, { body: fields });
         localStorage.setItem("token", data.token);
         this.user = data.user;
-        this.router.push({ name: "home" });
+      } catch (error) {
+        this.errors = error.fields ?? {};
+        throw error;
       }
+      await useCart().takeGuestCart();
     },
-    /******************* Logout user *******************/
     async logout() {
-      const res = await fetch("/api/logout", {
-        method: "post",
-        headers: {
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-
-      const data = await res.json();
-      console.log(data);
-
-      if (res.ok) {
-        this.user = null;
-        this.errors = {};
-        localStorage.removeItem("token");
-        this.router.push({ name: "home" });
-      }
+      await api("/logout", { method: "POST" }).catch(() => {});
+      this.forget();
+      this.router.push({ name: "home" });
+    },
+    forget() {
+      localStorage.removeItem("token");
+      this.user = null;
+      this.errors = {};
+      useCart().items = [];
     },
   },
 });

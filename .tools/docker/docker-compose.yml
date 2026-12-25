@@ -78,7 +78,6 @@ services:
     restart: unless-stopped
     working_dir: /app
     environment:
-      - VITE_API_URL=http://localhost:8000
       - VITE_APP_NAME=Shop App
       - DOCKER_ENV=true
     ports:

@@ -1,25 +1,16 @@
 <template>
-  <div class="product-detail-box">
+  <div v-if="product" class="product-detail-box">
     <div class="image-container">
-      <div v-if="product.images && product.images.length > 1" class="slider">
-        <button class="arrow-btn left-arrow" @click="prevImage">
+      <div class="slider">
+        <button v-if="pictures.length > 1" class="arrow-btn left-arrow" aria-label="Previous picture" @click="turn(-1)">
           &#10094;
         </button>
-        <img
-          :src="fullImagePath(currentImage)"
-          alt="Product Image"
-          class="slider-image"
-          @click="openImageModal(currentImage)" />
-        <button class="arrow-btn right-arrow" @click="nextImage">
+        <button :aria-label="`Enlarge: ${product.title}`" @click="enlarged = true">
+          <img :src="picture(pictures[index])" :alt="product.title" class="slider-image" />
+        </button>
+        <button v-if="pictures.length > 1" class="arrow-btn right-arrow" aria-label="Next picture" @click="turn(1)">
           &#10095;
         </button>
-      </div>
-      <div v-else class="single-image">
-        <img
-          :src="fullImagePath(product.thumbnail)"
-          alt="Product Image"
-          class="slider-image"
-          @click="openImageModal(product.thumbnail)" />
       </div>
     </div>
     <div class="info-container">
@@ -30,222 +21,68 @@
       </p>
       <p class="product-description">{{ product.description }}</p>
       <div class="prices">
-        <span class="old-price" v-if="hasDiscount">
-          $ {{ product.price }}
-        </span>
-        <span class="new-price">$ {{ discountedPrice }}</span>
+        <s v-if="Number(product.discount_percentage)" class="old-price">{{ money(product.price) }}</s>
+        <span class="new-price">{{ money(product.final_price) }}</span>
       </div>
       <div class="quantity-control">
-        <button class="quantity-btn" @click="decrement">–</button>
+        <button class="quantity-btn" aria-label="One less" @click="choose(quantity - 1)">-</button>
         <input
           type="number"
-          v-model.number="quantity"
+          :value="quantity"
           min="1"
           :max="product.stock"
-          @change="validateQuantity" />
-        <button class="quantity-btn" @click="increment">+</button>
+          aria-label="Quantity"
+          @change="choose($event.target.valueAsNumber, $event.target)" />
+        <button class="quantity-btn" aria-label="One more" @click="choose(quantity + 1)">+</button>
       </div>
-      <button class="primary-btn" @click="addToCart(product.id)">
-        Add to cart
-      </button>
+      <button class="primary-btn" @click="add">Add to cart</button>
     </div>
-    <div
-      v-if="showImageModal"
-      class="image-modal-overlay"
-      @click="closeImageModal">
-      <div class="image-modal-content" @click.stop>
-        <button class="close-btn" @click="closeImageModal">&times;</button>
-        <img
-          :src="fullImagePath(modalImage)"
-          alt="Enlarged Product Image"
-          class="enlarged-image" />
-      </div>
-    </div>
-    <div v-if="showModal" class="modal-overlay" @click="closeModal">
-      <div class="modal-content" :class="modalType" @click.stop>
-        <p>{{ modalMessage }}</p>
-        <button class="modal-close" @click="closeModal">Close</button>
-      </div>
-    </div>
+    <EnlargedPicture v-if="enlarged" :src="picture(pictures[index])" :alt="product.title" @close="enlarged = false" />
   </div>
+  <ErrorView v-else-if="missing" />
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
+import EnlargedPicture from "@/components/EnlargedPicture.vue";
+import ErrorView from "@/views/ErrorView.vue";
+import { useCart } from "@/stores/cart";
+import { useMessage } from "@/stores/message";
+import { api, money, picture } from "@/api";
 
 const route = useRoute();
-const authStore = useAuthStore();
-const product = ref({});
-const currentIndex = ref(0);
+const message = useMessage();
+const product = ref(null);
+const missing = ref(false);
+const index = ref(0);
 const quantity = ref(1);
+const enlarged = ref(false);
 
-const currentImage = computed(() => {
-  if (product.value.images && product.value.images.length > 0) {
-    return product.value.images[currentIndex.value];
-  }
-  return product.value.thumbnail;
-});
+const pictures = computed(() => (product.value.images?.length ? product.value.images : [product.value.thumbnail]));
 
-const hasDiscount = computed(() => {
-  return (
-    product.value.discount_percentage && product.value.discount_percentage > 0
-  );
-});
-
-const discountedPrice = computed(() => {
-  if (hasDiscount.value) {
-    const factor = 1 - product.value.discount_percentage / 100;
-    return (product.value.price * factor).toFixed(2);
-  }
-  return product.value.price;
-});
-
-const showImageModal = ref(false);
-const modalImage = ref("");
-const showModal = ref(false);
-const modalMessage = ref("");
-const modalType = ref("");
-
-async function fetchProduct() {
-  const id = route.params.id;
-  try {
-    const res = await fetch(`/api/products/${id}`);
-    if (res.ok) {
-      product.value = await res.json();
-    } else {
-      console.error("Error fetching product");
-    }
-  } catch (error) {
-    console.error("Error fetching product", error);
-  }
+function turn(step) {
+  index.value = (index.value + step + pictures.value.length) % pictures.value.length;
 }
 
-function fullImagePath(src) {
-  if (!src) return "";
-  return `http://localhost:8000${src.replace("//", "/")}`;
+function choose(number, field) {
+  if (number > product.value.stock) message.error("No more products available");
+  quantity.value = Math.min(Math.max(Math.floor(number) || 1, 1), product.value.stock);
+  if (field) field.value = quantity.value;
 }
 
-function prevImage() {
-  if (product.value.images && product.value.images.length > 0) {
-    currentIndex.value =
-      (currentIndex.value - 1 + product.value.images.length) %
-      product.value.images.length;
-  }
-}
-
-function nextImage() {
-  if (product.value.images && product.value.images.length > 0) {
-    currentIndex.value = (currentIndex.value + 1) % product.value.images.length;
-  }
-}
-
-function openImageModal(imageSrc) {
-  modalImage.value = imageSrc;
-  showImageModal.value = true;
-}
-
-function closeImageModal() {
-  showImageModal.value = false;
-}
-
-function increment() {
-  if (quantity.value < product.value.stock) {
-    quantity.value++;
-  } else {
-    modalMessage.value = "No more products available";
-    modalType.value = "error";
-    showModal.value = true;
-  }
-}
-
-function decrement() {
-  if (quantity.value > 1) {
-    quantity.value--;
-  }
-}
-
-function validateQuantity() {
-  if (quantity.value < 1) {
-    quantity.value = 1;
-  } else if (quantity.value > product.value.stock) {
-    quantity.value = product.value.stock;
-    modalMessage.value = "No more products available";
-    modalType.value = "error";
-    showModal.value = true;
-  }
-}
-
-async function addToCart(productId) {
-  /*
-   * Use the local quantity value, cast to a number
-   */
-  const qty = Number(quantity.value) || 1;
-  if (qty > product.value.stock) {
-    modalMessage.value = "Requested quantity exceeds available stock";
-    modalType.value = "error";
-    showModal.value = true;
-    return;
-  }
-  if (authStore.user) {
-    try {
-      const res = await fetch("/api/cart/add", {
-        method: "post",
-        headers: {
-          "Content-Type": "application/json",
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
-          product_id: productId,
-          quantity: qty,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        modalMessage.value = "Added successfully";
-        modalType.value = "success";
-      } else {
-        modalMessage.value = data.message || "Error adding product";
-        modalType.value = "error";
-      }
-    } catch (error) {
-      modalMessage.value = "Error adding product";
-      modalType.value = "error";
-    }
-  } else {
-    let guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-    const index = guestCart.findIndex((item) => item.product_id === productId);
-    if (index !== -1) {
-      if (guestCart[index].quantity + qty > product.value.stock) {
-        modalMessage.value = "No more products available";
-        modalType.value = "error";
-        showModal.value = true;
-        return;
-      }
-      guestCart[index].quantity += qty;
-    } else {
-      guestCart.push({ product_id: productId, quantity: qty });
-    }
-    localStorage.setItem("guestCart", JSON.stringify(guestCart));
-    modalMessage.value = "Added successfully";
-    modalType.value = "success";
-  }
-  showModal.value = true;
-  /*
-   * Reset the quantity to 1 after adding the product
-   */
+async function add() {
+  await useCart().add(product.value, quantity.value);
   quantity.value = 1;
 }
 
-function closeModal() {
-  showModal.value = false;
-  modalMessage.value = "";
-  modalType.value = "";
-}
-
-onMounted(() => {
-  fetchProduct();
+onMounted(async () => {
+  try {
+    product.value = await api(`/products/${route.params.id}`);
+  } catch (error) {
+    if (error.status === 404) missing.value = true;
+    else message.error(error.message);
+  }
 });
 </script>
 
@@ -313,11 +150,11 @@ onMounted(() => {
 }
 .old-price {
   text-decoration: line-through;
-  color: #888;
+  color: #666;
   margin-right: 10px;
 }
 .new-price {
-  color: #facc15;
+  color: #806000;
   font-weight: bold;
 }
 .quantity-control {
@@ -372,7 +209,8 @@ onMounted(() => {
 }
 .slider-image {
   border-radius: 8px;
-  cursor: pointer;
+  max-width: 250px;
+  max-height: 320px;
   transition: transform 0.3s;
 }
 .slider-image:hover {
@@ -397,83 +235,5 @@ onMounted(() => {
 .right-arrow {
   position: absolute;
   right: -40px;
-}
-.single-image img {
-  max-width: 250px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: transform 0.3s;
-}
-.single-image img:hover {
-  transform: scale(1.05);
-}
-.image-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 200;
-}
-.image-modal-content {
-  position: relative;
-  max-width: 90%;
-  max-height: 90%;
-}
-.enlarged-image {
-  width: 100%;
-  height: auto;
-  border-radius: 4px;
-}
-.close-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background-color: red;
-  color: #fff;
-  border: none;
-  font-size: 1.3rem;
-  padding: 8px 12px;
-  border-radius: 5px;
-  cursor: pointer;
-  z-index: 210;
-}
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 300;
-}
-.modal-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-  min-width: 300px;
-  text-align: center;
-}
-.modal-content.error {
-  background-color: #f8d7da;
-  color: #721c24;
-}
-.modal-content.success {
-  background-color: #d4edda;
-  color: #155724;
-}
-.modal-close {
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: none;
-  background: #ccc;
-  cursor: pointer;
 }
 </style>

@@ -1,10 +1,10 @@
 <template>
   <div class="cart-container">
     <h1 style="text-align: center; font-size: 3rem; margin-top: 50px">Cart</h1>
-    <table class="cart-table" v-if="cartItems.length > 0">
+    <table class="cart-table" v-if="cart.items.length > 0">
       <thead>
         <tr>
-          <th>Image</th>
+          <th class="narrow-hide">Image</th>
           <th>Name</th>
           <th>Price</th>
           <th>Quantity</th>
@@ -14,240 +14,100 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="item in cartItems" :key="item.id">
-          <td>
-            <img
-              :src="fullImagePath(item.thumbnail)"
-              alt="Product Image"
-              class="cart-item-image" />
+        <tr v-for="item in cart.items" :key="item.id">
+          <td class="narrow-hide">
+            <img :src="picture(item.thumbnail)" alt="" class="cart-item-image" />
           </td>
           <td>{{ item.title }}</td>
-          <td>${{ item.price }}</td>
-          <td class="quantity-cell">
-            <button class="quantity-btn minus-btn" @click="decrement(item)">
-              -
-            </button>
-            <input
-              type="number"
-              v-model.number="item.pivot.quantity"
-              :max="item.stock"
-              min="1"
-              @change="updateQuantity(item)" />
-            <button class="quantity-btn plus-btn" @click="increment(item)">
-              +
-            </button>
+          <td>{{ money(item.final_price) }}</td>
+          <td>
+            <div class="quantity-cell">
+              <button
+                class="quantity-btn minus-btn"
+                :aria-label="`One less: ${item.title}`"
+                :disabled="item.pivot.quantity < 2"
+                @click="cart.setQuantity(item, item.pivot.quantity - 1)">
+                -
+              </button>
+              <input
+                type="number"
+                :value="item.pivot.quantity"
+                :max="item.stock"
+                min="1"
+                :aria-label="`Quantity: ${item.title}`"
+                @change="typed(item, $event.target)" />
+              <button
+                class="quantity-btn plus-btn"
+                :aria-label="`One more: ${item.title}`"
+                @click="cart.setQuantity(item, item.pivot.quantity + 1)">
+                +
+              </button>
+            </div>
           </td>
           <td class="hide">{{ item.stock }}</td>
-          <td class="hide">
-            ${{ (item.price * item.pivot.quantity).toFixed(2) }}
-          </td>
+          <td class="hide">{{ money(item.final_price * item.pivot.quantity) }}</td>
           <td>
-            <button class="remove-btn" @click="removeItem(item.id)">
-              Remove
-            </button>
+            <button class="remove-btn" :aria-label="`Remove: ${item.title}`" @click="cart.remove(item)">Remove</button>
           </td>
         </tr>
       </tbody>
     </table>
-    <p style="text-align: center; font-size: 2rem" v-else>
-      Your cart is empty.
-    </p>
-    <div v-if="cartItems.length > 0" class="total-section">
-      <h2>Total: ${{ totalPrice.toFixed(2) }}</h2>
-    </div>
-    <div v-if="cartItems.length > 0" class="buy-section">
-      <button class="buy-btn" @click="proceedToCheckout">Buy Now</button>
-    </div>
-    <div v-if="showModal" class="modal-overlay" @click="closeModal">
-      <div class="modal-content" :class="modalType" @click.stop>
-        <p>{{ modalMessage }}</p>
-        <button class="modal-close" @click="closeModal">Close</button>
+    <p style="text-align: center; font-size: 2rem" v-else>Your cart is empty.</p>
+    <template v-if="cart.items.length > 0">
+      <div class="total-section">
+        <h2>Total: {{ money(cart.total) }}</h2>
       </div>
-    </div>
+      <div class="buy-section">
+        <p v-if="DEMO" class="buy-note">One click makes the order. Nothing is charged and no address is needed.</p>
+        <button class="buy-btn" :disabled="buying" @click="buy">Buy Now</button>
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import { useCart } from "@/stores/cart";
+import { useMessage } from "@/stores/message";
+import { api, DEMO, money, picture } from "@/api";
 
-const cartItems = ref([]);
 const router = useRouter();
-const authStore = useAuthStore();
+const auth = useAuthStore();
+const cart = useCart();
+const message = useMessage();
+const buying = ref(false);
 
-const showModal = ref(false);
-const modalMessage = ref("");
-const modalType = ref("");
-
-const totalPrice = computed(() =>
-  cartItems.value.reduce(
-    (sum, item) => sum + item.price * item.pivot.quantity,
-    0
-  )
-);
-
-async function fetchCart() {
-  if (authStore.user) {
-    try {
-      const res = await fetch("/api/cart", {
-        headers: {
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      if (res.ok) {
-        cartItems.value = await res.json();
-      }
-    } catch (error) {
-      console.error("Error fetching cart", error);
-    }
-  } else {
-    let guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-    const productsArr = await Promise.all(
-      guestCart.map(async (item) => {
-        try {
-          const res = await fetch(`/api/products/${item.product_id}`);
-          if (res.ok) {
-            const prod = await res.json();
-            prod.pivot = { quantity: item.quantity };
-            return prod;
-          }
-        } catch (error) {
-          console.error("Error fetching product for guest cart", error);
-        }
-        return null;
-      })
-    );
-    cartItems.value = productsArr.filter((prod) => prod !== null);
-  }
+async function typed(item, field) {
+  await cart.setQuantity(item, field.valueAsNumber);
+  field.value = cart.items.find((one) => one.id === item.id)?.pivot.quantity;
 }
 
-function fullImagePath(path) {
-  return path ? "http://localhost:8000" + path.replace("//", "/") : "";
-}
-
-function openModal(message, type = "error") {
-  modalMessage.value = message;
-  modalType.value = type;
-  showModal.value = true;
-}
-
-function closeModal() {
-  showModal.value = false;
-  modalMessage.value = "";
-  modalType.value = "";
-}
-
-function increment(item) {
-  if (item.pivot.quantity < item.stock) {
-    item.pivot.quantity++;
-    updateQuantity(item);
-  } else {
-    openModal("Cannot exceed available stock", "error");
-  }
-}
-
-function decrement(item) {
-  if (item.pivot.quantity > 1) {
-    item.pivot.quantity--;
-    updateQuantity(item);
-  }
-}
-
-async function updateQuantity(item) {
-  if (item.pivot.quantity > item.stock) {
-    openModal("Cannot exceed available stock", "error");
-    item.pivot.quantity = item.stock;
+async function buy() {
+  if (!DEMO) {
+    if (auth.user) router.push({ name: "checkout" });
+    else message.error("You must be logged in to purchase");
     return;
   }
-  if (item.stock === 0) {
-    openModal("Product out of stock", "error");
-    item.pivot.quantity = 1;
-    return;
+  buying.value = true;
+  try {
+    if (!auth.user) await auth.signIn("/demo/login");
+    await api("/cart/buy", { method: "POST" });
+    await cart.load();
+    await router.push({ name: "mypanel" });
+    message.success("Order placed. This is a demo, so nothing was charged and nothing will be sent.");
+  } catch (error) {
+    message.error(error.message);
   }
-  if (authStore.user) {
-    try {
-      const res = await fetch("/api/cart/update-quantity", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
-          product_id: item.id,
-          quantity: item.pivot.quantity,
-        }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        openModal(data.message || "Error updating quantity", "error");
-      }
-    } catch (error) {
-      openModal("Error updating quantity", "error");
-    }
-  } else {
-    let guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-    const index = guestCart.findIndex((g) => g.product_id === item.id);
-    if (index !== -1) {
-      guestCart[index].quantity = item.pivot.quantity;
-      localStorage.setItem("guestCart", JSON.stringify(guestCart));
-    }
-  }
+  buying.value = false;
 }
-
-async function removeItem(productId) {
-  if (authStore.user) {
-    try {
-      const res = await fetch(`/api/cart/${productId}`, {
-        method: "DELETE",
-        headers: {
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      if (res.ok) {
-        cartItems.value = cartItems.value.filter(
-          (item) => item.id !== productId
-        );
-        openModal("Item removed successfully!", "success");
-      } else {
-        const data = await res.json();
-        openModal(data.message || "Error removing item", "error");
-      }
-    } catch (error) {
-      openModal("Error removing item from cart", "error");
-    }
-  } else {
-    let guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-    guestCart = guestCart.filter((item) => item.product_id !== productId);
-    localStorage.setItem("guestCart", JSON.stringify(guestCart));
-    await fetchCart();
-    openModal("Item removed successfully!", "success");
-  }
-}
-
-function proceedToCheckout() {
-  if (!authStore.user) {
-    openModal("You must be logged in to purchase", "error");
-    return;
-  }
-  router.push({ name: "checkout" });
-}
-
-onMounted(() => {
-  fetchCart();
-});
 </script>
 
 <style scoped>
 .cart-container {
-  padding: 2px;
+  padding: 0 12px 24px;
   font-family: Arial, sans-serif;
-}
-
-/*
- * The .hide class stays; it is used in a media query
- */
-.hide {
 }
 
 /*
@@ -327,6 +187,29 @@ onMounted(() => {
 .remove-btn:hover {
   background-color: red;
 }
+.cart-table input[type="number"] {
+  width: 64px;
+}
+@media screen and (max-width: 640px) {
+  .narrow-hide {
+    display: none;
+  }
+  .cart-table th,
+  .cart-table td {
+    padding: 8px 6px;
+  }
+  .cart-table input[type="number"] {
+    width: 40px;
+  }
+}
+.quantity-btn:disabled,
+.buy-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.buy-note {
+  margin-bottom: 8px;
+}
 .total-section {
   margin-top: 30px;
   text-align: right;
@@ -348,39 +231,5 @@ onMounted(() => {
 }
 .buy-btn:hover {
   background-color: #181919;
-}
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-.modal-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-  min-width: 300px;
-  text-align: center;
-}
-.modal-content.error {
-  background-color: #f8d7da;
-  color: #721c24;
-}
-.modal-content.success {
-  background-color: #d4edda;
-  color: #155724;
-}
-.modal-close {
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: none;
-  background: #ccc;
-  cursor: pointer;
 }
 </style>

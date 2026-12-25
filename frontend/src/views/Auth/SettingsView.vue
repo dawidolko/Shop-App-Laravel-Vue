@@ -1,11 +1,13 @@
 <template>
-  <main class="auth-container" style="margin-bottom: 170px">
+  <div class="auth-container" style="margin-bottom: 170px">
     <h1 class="title">Update Profile</h1>
     <form @submit.prevent="submitUpdate" class="auth-form">
       <div class="form-group">
         <input
           type="text"
+          autocomplete="name"
           placeholder="Name"
+          aria-label="Name"
           v-model="formData.name"
           class="input-field" />
         <p v-if="errors.name" class="error">{{ errors.name[0] }}</p>
@@ -13,7 +15,18 @@
       <div class="form-group">
         <input
           type="password"
+          autocomplete="current-password"
+          placeholder="Current password (only for a new password)"
+          aria-label="Current password (only for a new password)"
+          v-model="formData.current_password"
+          class="input-field" />
+        <p v-if="errors.current_password" class="error">{{ errors.current_password[0] }}</p>
+      </div>
+      <div class="form-group">
+        <input
+          type="password"
           placeholder="New password (optional)"
+          aria-label="New password (optional)"
           v-model="formData.password"
           class="input-field" />
       </div>
@@ -21,6 +34,7 @@
         <input
           type="password"
           placeholder="Confirm new password"
+          aria-label="Confirm new password"
           v-model="formData.password_confirmation"
           class="input-field" />
         <p v-if="errors.password" class="error">{{ errors.password[0] }}</p>
@@ -28,72 +42,31 @@
       <button type="submit" class="primary-btn">Save changes</button>
     </form>
 
-    <div v-if="showModal" class="modal-overlay" @click="closeModal">
-      <div class="modal-content" :class="modalType" @click.stop>
-        <p>{{ modalMessage }}</p>
-        <button class="modal-close" @click="closeModal">Close</button>
-      </div>
-    </div>
-  </main>
+  </div>
 </template>
 
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { reactive, ref } from "vue";
 import { useAuthStore } from "@/stores/auth";
+import { useMessage } from "@/stores/message";
+import { api } from "@/api";
 
-const authStore = useAuthStore();
-
-const formData = reactive({
-  name: authStore.user ? authStore.user.name : "",
-  password: "",
-  password_confirmation: "",
-});
-
-const errors = computed(() => authStore.errors || {});
-
-const showModal = ref(false);
-const modalMessage = ref("");
-const modalType = ref("");
+const auth = useAuthStore();
+const message = useMessage();
+const noPasswords = { current_password: "", password: "", password_confirmation: "" };
+const formData = reactive({ name: auth.user?.name ?? "", ...noPasswords });
+const errors = ref({});
 
 async function submitUpdate() {
-  authStore.errors = {};
+  errors.value = {};
   try {
-    const res = await fetch("/api/user/update", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-      body: JSON.stringify({
-        name: formData.name,
-        password: formData.password,
-        password_confirmation: formData.password_confirmation,
-      }),
-    });
-    if (!res.ok) {
-      const data = await res.json();
-      if (data.errors) {
-        authStore.errors = data.errors;
-      }
-      modalMessage.value = data.message || "Update failed";
-      modalType.value = "error";
-      showModal.value = true;
-    } else {
-      const data = await res.json();
-      authStore.user = data.user;
-      modalMessage.value = "Profile updated successfully";
-      modalType.value = "success";
-      showModal.value = true;
-    }
+    auth.user = (await api("/user/update", { body: formData })).user;
+    Object.assign(formData, noPasswords);
+    message.success("Profile updated successfully");
   } catch (error) {
-    modalMessage.value = "Error updating profile";
-    modalType.value = "error";
-    showModal.value = true;
+    errors.value = error.fields;
+    message.error(error.message);
   }
-}
-
-function closeModal() {
-  showModal.value = false;
 }
 </script>
 
@@ -109,7 +82,7 @@ function closeModal() {
     margin-left: 300px !important;
   }
   .auth-container {
-    width: none;
+    width: auto;
   }
 }
 
@@ -139,14 +112,14 @@ function closeModal() {
 }
 
 .error {
-  color: #ff0000;
+  color: #c00000;
   font-size: 0.8em;
   margin-top: 5px;
 }
 
 .primary-btn {
   padding: 10px;
-  background-color: #007bff;
+  background-color: #0b5ed7;
   color: #fff;
   font-size: 1em;
   border: none;
@@ -159,43 +132,8 @@ function closeModal() {
   background-color: #0056b3;
 }
 
-/* Modal styles */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
 
-.modal-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-  min-width: 300px;
-  text-align: center;
-}
 
-.modal-content.error {
-  background-color: #f8d7da;
-  color: #721c24;
-}
 
-.modal-content.success {
-  background-color: #d4edda;
-  color: #155724;
-}
 
-.modal-close {
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: none;
-  background: #ccc;
-  cursor: pointer;
-}
 </style>

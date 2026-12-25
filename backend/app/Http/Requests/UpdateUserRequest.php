@@ -14,8 +14,9 @@ class UpdateUserRequest extends FormRequest
     public function rules()
     {
         return [
-            'name'     => 'required|max:255',
-            'password' => 'nullable|confirmed|min:6'
+            'name' => 'required|string|max:255',
+            'password' => 'nullable|string|confirmed|min:6',
+            'current_password' => 'nullable|required_with:password|string|current_password:sanctum',
         ];
     }
 }

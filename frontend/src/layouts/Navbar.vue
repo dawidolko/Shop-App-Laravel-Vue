@@ -54,24 +54,20 @@
           </RouterLink>
         </li>
         <li v-else class="user-section align-middle user-dropdown">
-          <span class="welcome-text">
-            Welcome back, {{ currentUser.name }}!
-          </span>
+          <button class="welcome-text" aria-haspopup="true">Welcome back, {{ currentUser.name }}!</button>
           <div class="dropdown-content">
             <RouterLink class="dropdown-link" to="/mypanel"
               >MY PANEL</RouterLink
             >
-            <RouterLink class="dropdown-link" to="/settings"
-              >SETTINGS</RouterLink
-            >
+            <RouterLink v-if="!DEMO" class="dropdown-link" to="/settings">SETTINGS</RouterLink>
             <RouterLink class="dropdown-link" to="/about">ABOUT</RouterLink>
             <button class="dropdown-link" @click="handleLogout">LOGOUT</button>
           </div>
         </li>
         <li class="cart-section align-middle desktop-only">
-          <button class="cart-btn" @click="handleCartClick" title="Cart">
-            <i class="fa fa-shopping-cart"></i>
-            <span class="cart-badge" v-if="cartCount > 0">{{ cartCount }}</span>
+          <button class="cart-btn" aria-label="Cart" @click="router.push({ name: 'cart' })">
+            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+            <span class="cart-badge" v-if="cart.count > 0">{{ cart.count }}</span>
           </button>
         </li>
       </ul>
@@ -83,15 +79,15 @@
           >
         </div>
         <div class="mobile-cart">
-          <button class="cart-btn" @click="handleCartClick" title="Cart">
-            <i class="fa fa-shopping-cart"></i>
-            <span class="cart-badge" v-if="cartCount > 0">{{ cartCount }}</span>
+          <button class="cart-btn" aria-label="Cart" @click="router.push({ name: 'cart' })">
+            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+            <span class="cart-badge" v-if="cart.count > 0">{{ cart.count }}</span>
           </button>
         </div>
       </div>
 
       <div class="mobile-menu-btn">
-        <button @click="toggleMobileMenu" class="hamburger-btn">
+        <button class="hamburger-btn" aria-label="Menu" :aria-expanded="isMobileMenuOpen" @click="isMobileMenuOpen = !isMobileMenuOpen">
           <span v-if="!isMobileMenuOpen">&#9776;</span>
           <span v-else>&times;</span>
         </button>
@@ -151,10 +147,8 @@
           </RouterLink>
         </li>
         <li v-else class="align-middle mobile-dropdown">
-          <span class="mobile-welcome" @click="toggleMobileDropdown">
-            Welcome back, {{ currentUser.name }}!
-          </span>
-          <div v-if="mobileDropdownOpen" class="mobile-dropdown-content">
+          <span class="mobile-welcome">Welcome back, {{ currentUser.name }}!</span>
+          <div class="mobile-dropdown-content">
             <RouterLink
               @click="closeMobileMenu"
               to="/mypanel"
@@ -162,6 +156,7 @@
               MY PANEL
             </RouterLink>
             <RouterLink
+              v-if="!DEMO"
               @click="closeMobileMenu"
               to="/settings"
               class="mobile-nav-link">
@@ -178,113 +173,59 @@
             </button>
           </div>
         </li>
+        <li class="align-middle mobile-categories">
+          <RouterLink
+            v-for="category in categories"
+            :key="category"
+            :to="{ name: 'categoryProducts', params: { cat: category } }"
+            class="mobile-nav-link"
+            @click="closeMobileMenu">
+            {{ category.toUpperCase() }}
+          </RouterLink>
+          <RouterLink to="/contact" class="mobile-nav-link" @click="closeMobileMenu">CONTACT</RouterLink>
+        </li>
       </ul>
     </div>
   </header>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-import { useAuthStore } from "@/stores/auth";
+import { computed, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
+import { useCart } from "@/stores/cart";
+import { DEMO } from "@/api";
+
+defineProps({ categories: { type: Array, required: true } });
 
 const authStore = useAuthStore();
+const cart = useCart();
 const router = useRouter();
 
 const currentUser = computed(() => authStore.user);
 const isMobileMenuOpen = ref(false);
-const mobileDropdownOpen = ref(false);
-const cartCount = ref(0);
-
-function toggleMobileMenu() {
-  isMobileMenuOpen.value = !isMobileMenuOpen.value;
-}
 
 function closeMobileMenu() {
   isMobileMenuOpen.value = false;
 }
 
-function toggleMobileDropdown() {
-  mobileDropdownOpen.value = !mobileDropdownOpen.value;
-}
-
-function handleCartClick() {
-  router.push({ name: "cart" });
-}
-
-async function handleLogout() {
-  await authStore.logout();
-  showLogoutModal.value = true;
-  setTimeout(() => {
-    showLogoutModal.value = false;
-  }, 2000);
-  cartCount.value = 0;
-}
-
-function closeLogoutModal() {
-  showLogoutModal.value = false;
-}
+const handleLogout = () => authStore.logout();
 
 function mobileLogout() {
   closeMobileMenu();
   handleLogout();
 }
-
-async function fetchCartCount() {
-  if (currentUser.value) {
-    try {
-      const res = await fetch("/api/cart", {
-        headers: {
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      if (res.ok) {
-        const cartItems = await res.json();
-        cartCount.value = cartItems.reduce(
-          (sum, item) => sum + item.pivot.quantity,
-          0
-        );
-      } else {
-        cartCount.value = 0;
-      }
-    } catch (error) {
-      cartCount.value = 0;
-    }
-  } else {
-    let guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-    cartCount.value = guestCart.reduce((sum, item) => sum + item.quantity, 0);
-  }
-}
-
-onMounted(() => {
-  authStore.getUser().then(() => {
-    if (authStore.user) {
-      localStorage.removeItem("guestCart");
-    }
-  });
-  fetchCartCount();
-  const interval = setInterval(() => {
-    fetchCartCount();
-  }, 5000);
-  onBeforeUnmount(() => {
-    clearInterval(interval);
-  });
-});
 </script>
 
 <style scoped>
 .navbar {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
   width: 100%;
   background-color: #000;
   color: #e2e8f0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   z-index: 10;
-}
-.navbar + * {
-  padding-top: 80px;
 }
 .navbar-container {
   max-width: 1200px;
@@ -343,7 +284,8 @@ onMounted(() => {
   border: 1px solid #333;
   z-index: 50;
 }
-.user-dropdown:hover .dropdown-content {
+.user-dropdown:hover .dropdown-content,
+.user-dropdown:focus-within .dropdown-content {
   display: flex;
 }
 .dropdown-link {
@@ -384,7 +326,7 @@ onMounted(() => {
   position: absolute;
   top: -4px;
   right: -4px;
-  background-color: red;
+  background-color: #d50000;
   color: #fff;
   border-radius: 50%;
   font-size: 0.7rem;
@@ -424,7 +366,22 @@ onMounted(() => {
   cursor: pointer;
 }
 .mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: calc(100vh - 70px);
+  overflow-y: auto;
   background-color: #000;
+}
+.mobile-categories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #333;
+  font-size: 0.875rem;
 }
 .mobile-menu-list {
   list-style: none;
@@ -450,56 +407,21 @@ onMounted(() => {
   cursor: pointer;
 }
 .mobile-dropdown-content {
-  display: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   background-color: #222;
   padding: 0.5rem;
   border: 1px solid #333;
   margin-top: 5px;
 }
-.mobile-dropdown:hover .mobile-dropdown-content {
-  display: block;
-}
 .logout-btn {
-  background-color: #f44336;
+  background-color: #c62828;
   border-radius: 5px;
   margin: 10px;
 }
 .logout-btn:hover {
   color: #facc15;
-}
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-.modal-content {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-  min-width: 300px;
-  text-align: center;
-}
-.modal-content.error {
-  background-color: #f8d7da;
-  color: #721c24;
-}
-.modal-content.success {
-  background-color: #d4edda;
-  color: #155724;
-}
-.modal-close {
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: none;
-  background: #ccc;
-  cursor: pointer;
 }
 @media (max-width: 860px) {
   .desktop-menu {
