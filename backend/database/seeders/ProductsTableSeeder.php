@@ -493,7 +493,7 @@ class ProductsTableSeeder extends Seeder
 
         foreach ($products as $product) {
             if (config('demo.enabled')) {
-                $product['thumbnail'] = "/products/{$product['id']}.webp";
+                $product['thumbnail'] = "/products/{$product['id']}-cut.webp";
                 $product['images'] = [$product['thumbnail'], "/products/{$product['id']}-photo.webp"];
             }
             DB::table('products')->insert([

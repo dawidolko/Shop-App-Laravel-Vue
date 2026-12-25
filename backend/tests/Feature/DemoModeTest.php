@@ -77,7 +77,7 @@ class DemoModeTest extends TestCase
         $credits = file_get_contents(base_path('../CREDITS.md'));
         $shown = json_decode(file_get_contents(base_path('../frontend/src/pictures.json')), true);
         foreach (Product::all() as $product) {
-            $this->assertSame(["/products/$product->id.webp", "/products/$product->id-photo.webp"], $product->images);
+            $this->assertSame(["/products/{$product->id}-cut.webp", "/products/{$product->id}-photo.webp"], $product->images);
             $this->assertSame($product->images[0], $product->thumbnail);
             $this->assertNotEmpty($shown[$product->id]['author']);
             foreach ($product->images as $path) {

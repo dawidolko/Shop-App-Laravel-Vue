@@ -6,7 +6,7 @@
   <header class="bar">
     <div class="row wide">
       <RouterLink :to="{ name: 'home' }" class="logo">
-        <img src="/shop.svg" alt="" width="34" height="34" />
+        <img src="/logo.svg" alt="" width="34" height="34" />
         ShopApp
       </RouterLink>
 
