@@ -1,8 +1,5 @@
-import "font-awesome/css/font-awesome.min.css";
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
+/* Starts the application: the styles, the stores, the pages and the way out when a session has ended. */
+import "@fontsource-variable/archivo/wdth.css";
 import "./assets/styles/main.css";
 
 import { createApp, markRaw } from "vue";

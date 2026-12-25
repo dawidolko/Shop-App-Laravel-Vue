@@ -1,31 +1,28 @@
-<!-- The frame of every page: the bar, the notice of the demo, the categories beside the page and the footer. -->
+<!-- The frame of every page: the notice of the demo, the bar, the page, the footer, the cart drawer and the message box. -->
 <template>
-  <div class="app-wrapper">
-    <a class="skip-link" href="#page">Skip to the content</a>
-    <Navbar :categories="categories" />
-    <DemoNotice v-if="DEMO" />
-    <div class="app-shell wide">
-      <Sidebar :categories="categories" />
-      <main id="page" class="app-page" tabindex="-1">
-        <RouterView :key="route.path" />
-      </main>
-    </div>
-    <Footer />
-    <MessageBox />
-  </div>
+  <a class="skip-link" href="#page">Skip to the content</a>
+  <aside v-if="DEMO" class="notice" aria-label="About this demo">Demo shop: nothing is charged and nothing is sent.</aside>
+  <Navbar :categories="categories" />
+  <main id="page" tabindex="-1">
+    <RouterView :key="route.meta.keep ?? route.path" v-bind="route.meta.keep ? { categories } : {}" />
+  </main>
+  <Footer :categories="categories" />
+  <CartDrawer />
+  <MessageBox v-if="!cart.open" />
 </template>
 
 <script setup>
 import { onMounted, ref } from "vue";
 import { RouterView, useRoute } from "vue-router";
-import DemoNotice from "@/components/DemoNotice.vue";
+import CartDrawer from "@/components/CartDrawer.vue";
 import MessageBox from "@/components/MessageBox.vue";
 import Navbar from "@/layouts/Navbar.vue";
-import Sidebar from "@/layouts/Sidebar.vue";
 import Footer from "@/layouts/Footer.vue";
 import { api, DEMO } from "@/api";
+import { useCart } from "@/stores/cart";
 
 const route = useRoute();
+const cart = useCart();
 const categories = ref([]);
 
 onMounted(async () => {
@@ -33,33 +30,31 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped>
-.app-wrapper {
-  min-height: 100vh;
+<style>
+#app {
   display: flex;
   flex-direction: column;
+  min-height: 100dvh;
 }
-.app-shell {
+#page {
   flex: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: 40px;
-  padding-top: 24px;
-  padding-bottom: 64px;
-}
-.app-page {
-  flex: 1;
-  min-width: 0;
   outline: none;
+}
+.notice {
+  padding: 5px var(--side);
+  background: var(--quiet);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  text-align: center;
 }
 .skip-link {
   position: absolute;
   left: 8px;
-  top: -60px;
+  top: -80px;
   z-index: 100;
-  padding: 10px 16px;
-  background: #facc15;
-  color: #000;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--page);
 }
 .skip-link:focus {
   top: 8px;

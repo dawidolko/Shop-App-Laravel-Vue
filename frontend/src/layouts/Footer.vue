@@ -1,123 +1,128 @@
-<!-- The end of every page. The public demo has no forms, no contact details and no payment icons here. -->
+<!-- The end of every page. The public demo has no forms, no contact details and no payment methods here. -->
 <template>
-  <footer id="footer">
-    <div v-if="!DEMO" class="subscribe">
-      <form class="wide" @submit.prevent="submitSubscribe">
-        <h2>Subscribe</h2>
-        <label for="footer-subscribe">To get special offers and VIP treatment:</label>
-        <div class="subscribe-row">
-          <input id="footer-subscribe" v-model="subscribeEmail" type="email" autocomplete="email" placeholder="Enter e-mail" />
-          <button type="submit" class="btn btn-accent">Subscribe</button>
-        </div>
-      </form>
-    </div>
+  <footer>
+    <form v-if="!DEMO" class="subscribe wide" @submit.prevent="submitSubscribe">
+      <label for="footer-subscribe">Special offers by e-mail</label>
+      <input id="footer-subscribe" v-model="subscribeEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+      <button type="submit" class="btn">Subscribe</button>
+    </form>
 
     <div class="columns wide">
-      <div v-if="DEMO">
-        <h2>Demo</h2>
-        <p>The products, prices and brands are sample data. Nothing is for sale and nothing is charged.</p>
+      <div class="who">
+        <p class="name">ShopApp</p>
+        <p v-if="DEMO">A sample shop built with Laravel and Vue. Products, prices, brands and ratings are sample data, and everything visitors do is deleted every night.</p>
+        <p v-else>{{ company.name }}<br />{{ company.phone }}<br />{{ company.email }}</p>
       </div>
-      <form v-else class="contact" @submit.prevent="submitContact">
-        <h2>Contact</h2>
-        <input v-model="contactForm.name" type="text" autocomplete="name" placeholder="Name" aria-label="Name" required />
-        <input v-model="contactForm.email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required />
-        <input v-model="contactForm.subject" type="text" placeholder="Subject" aria-label="Subject" required />
-        <input v-model="contactForm.message" type="text" placeholder="Message" aria-label="Message" required />
-        <button type="submit" class="btn">Send</button>
-      </form>
 
-      <nav aria-label="Footer">
-        <h2>About</h2>
-        <ul>
-          <li><router-link to="/about">About us</router-link></li>
-          <li><router-link to="/support">Support</router-link></li>
-          <li v-if="!DEMO"><a :href="company.url" target="_blank" rel="noopener noreferrer">Find store</a></li>
-          <li><router-link to="/help">Help</router-link></li>
+      <nav aria-label="Departments in the footer">
+        <h2>Departments</h2>
+        <ul class="two">
+          <li v-for="category in categories" :key="category"><RouterLink :to="{ name: 'products', query: { category } }">{{ label(category) }}</RouterLink></li>
         </ul>
       </nav>
 
-      <div v-if="DEMO">
+      <nav aria-label="About the shop">
+        <h2>Shop</h2>
+        <ul>
+          <li><RouterLink :to="{ name: 'orders' }">Orders</RouterLink></li>
+          <li><RouterLink :to="{ name: 'help' }">Help</RouterLink></li>
+          <li><RouterLink :to="{ name: 'about' }">About</RouterLink></li>
+          <template v-if="!DEMO">
+            <li><RouterLink :to="{ name: 'support' }">Support</RouterLink></li>
+            <li><RouterLink :to="{ name: 'contact' }">Contact</RouterLink></li>
+            <li>Amex and credit cards</li>
+          </template>
+        </ul>
+      </nav>
+
+      <nav aria-label="Project">
         <h2>Project</h2>
         <ul>
-          <li><a href="https://github.com/dawidolko/Shop-App-Laravel-Vue" target="_blank" rel="noopener">Source code on GitHub</a></li>
-          <li>
-            <a href="https://github.com/dawidolko/Shop-App-Laravel-Vue/blob/main/CREDITS.md" target="_blank" rel="noopener"
-              >Authors and licences of the pictures</a
-            >
-          </li>
-          <li><a href="https://buycoffee.to/dawidolko" target="_blank" rel="noopener">Support the author</a></li>
+          <li><a :href="REPO" target="_blank" rel="noopener">Source code on GitHub</a></li>
+          <li><a :href="`${REPO}/blob/main/CREDITS.md`" target="_blank" rel="noopener">Authors of the pictures</a></li>
+          <li><a href="https://github.com/sponsors/dawidolko" target="_blank" rel="noopener">Support on GitHub Sponsors</a></li>
+          <li><a href="https://buycoffee.to/dawidolko" target="_blank" rel="noopener">Support on buycoffee.to</a></li>
         </ul>
-      </div>
-      <div v-else>
-        <h2>Store</h2>
-        <ul>
-          <li><i class="fa fa-fw fa-map-marker" aria-hidden="true"></i> {{ company.name }}</li>
-          <li><i class="fa fa-fw fa-phone" aria-hidden="true"></i> {{ company.phone }}</li>
-          <li><i class="fa fa-fw fa-envelope" aria-hidden="true"></i> {{ company.email }}</li>
-        </ul>
-        <h2>We accept</h2>
-        <ul>
-          <li><i class="fa fa-fw fa-cc-amex" aria-hidden="true"></i> Amex</li>
-          <li><i class="fa fa-fw fa-credit-card" aria-hidden="true"></i> Credit card</li>
-        </ul>
-      </div>
+      </nav>
     </div>
   </footer>
 </template>
 
 <script setup>
+import { RouterLink } from "vue-router";
 import useForms from "@/forms";
 import company from "@/company";
-import { DEMO } from "@/api";
+import { DEMO, label, REPO } from "@/api";
 
-const { subscribeEmail, contactForm, submitSubscribe, submitContact } = useForms();
+defineProps({ categories: { type: Array, required: true } });
+const { subscribeEmail, submitSubscribe } = useForms();
 </script>
 
 <style scoped>
 footer {
-  background: #f1f1f1;
-  font-size: 0.9375rem;
+  border-top: 12px solid var(--rail);
+  background: var(--quiet);
 }
 .subscribe {
-  padding: 24px 0;
-  background: #1c1c1c;
-  color: #fff;
-}
-.subscribe label {
-  margin-bottom: 8px;
-  color: #fff;
-}
-.subscribe-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 24px;
 }
-.subscribe-row input {
+.subscribe label {
+  font-weight: 750;
+}
+.subscribe input {
   flex: 1 1 240px;
-  max-width: 420px;
+  max-width: 380px;
 }
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 24px 48px;
-  padding-top: 32px;
-  padding-bottom: 40px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.1fr);
+  gap: 24px clamp(24px, 4vw, 64px);
+  padding-block: 28px 44px;
 }
-footer h2 {
-  margin: 0 0 8px;
-  font-size: 1.0625rem;
+.name {
+  margin-bottom: 6px;
+  font-size: 1.25rem;
+  font-weight: 850;
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
 }
-footer ul {
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
+.who p:last-child {
+  max-width: 46ch;
+  color: var(--soft);
 }
-footer li a {
+h2 {
+  margin-bottom: 4px;
+  font-size: 1rem;
+}
+.two {
+  columns: 2;
+}
+li {
+  break-inside: avoid;
+}
+li a {
   display: inline-block;
   padding: 4px 0;
-  text-decoration: underline;
 }
-.contact input {
-  margin-bottom: 8px;
+li a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--red-text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .who,
+  .columns nav:nth-of-type(1) {
+    grid-column: 1 / -1;
+  }
 }
 </style>

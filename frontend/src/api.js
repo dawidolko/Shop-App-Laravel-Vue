@@ -5,6 +5,8 @@
  */
 export const DEMO = import.meta.env.VITE_DEMO === "true";
 
+export const REPO = "https://github.com/dawidolko/Shop-App-Laravel-Vue";
+
 const HOST = import.meta.env.VITE_API_URL ?? "";
 
 export async function api(path, { method, body } = {}) {
@@ -28,7 +30,7 @@ export async function api(path, { method, body } = {}) {
   if (response.ok) return data;
   if (response.status === 401) {
     window.dispatchEvent(new Event("signed-out"));
-    throw new ApiError("Your session has ended. Log in again.", {}, 401);
+    throw new ApiError(DEMO ? "The guest account is gone, because the demo deletes them every night. Try again to get a new one." : "Your session has ended. Log in again.", {}, 401);
   }
   const tooFast = data.message === "Too Many Attempts.";
   throw new ApiError(tooFast ? "Too many requests. Wait a minute and try again." : data.message, data.errors, response.status);
@@ -46,6 +48,8 @@ export class ApiError extends Error {
 export const picture = (path) => (path?.startsWith("/storage/") ? HOST + path : path);
 
 export const money = (amount) => Number(amount).toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+export const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /* Categories and brands come as "home-decoration" or "Royal_Mirage"; people read "Home decoration" and "Royal Mirage". */
 export function label(name) {

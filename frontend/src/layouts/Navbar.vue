@@ -1,86 +1,101 @@
-<!-- The bar at the top of every page: the mark, the pages, the account and the cart. A phone gets them in one menu. -->
+<!--
+  The bar at the top of every page. Wide screens get the search, the departments and the cart; a phone gets the same in
+  a menu and a search that opens under the bar. Only the search with the class "in-bar" or "below" is shown at a time.
+-->
 <template>
   <header class="bar">
-    <div class="bar-row wide">
+    <div class="row wide">
       <RouterLink :to="{ name: 'home' }" class="logo">
-        <img src="/shop.svg" alt="" width="36" height="36" />
+        <img src="/shop.svg" alt="" width="34" height="34" />
         ShopApp
       </RouterLink>
 
-      <nav class="desktop" aria-label="Pages">
-        <RouterLink v-for="page in pages" :key="page.name" :to="{ name: page.name }" class="nav-link">{{ page.text }}</RouterLink>
-        <span class="divider" aria-hidden="true"></span>
-        <RouterLink v-if="!user" :to="{ name: 'login' }" class="nav-link">Login</RouterLink>
-        <div v-else class="account">
-          <button class="nav-link" aria-haspopup="true">
-            Welcome back, {{ user.name }} <i class="fa fa-angle-down" aria-hidden="true"></i>
-          </button>
-          <div class="account-menu">
-            <RouterLink to="/mypanel">My panel</RouterLink>
-            <RouterLink v-if="!DEMO" to="/settings">Settings</RouterLink>
-            <button @click="auth.logout()">Log out</button>
-          </div>
-        </div>
-      </nav>
+      <SearchField class="in-bar" />
 
-      <RouterLink :to="{ name: 'cart' }" class="cart" :aria-label="`Cart, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`">
-        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-        <span v-if="cart.count > 0" class="badge" aria-hidden="true">{{ cart.count }}</span>
-      </RouterLink>
-
-      <button class="hamburger" aria-label="Menu" :aria-expanded="open" aria-controls="phone-menu" @click="open = !open">
-        <i :class="open ? 'fa fa-times' : 'fa fa-bars'" aria-hidden="true"></i>
-      </button>
+      <div class="tools">
+        <button class="square search-opener" :aria-expanded="searching" aria-controls="search-below" aria-label="Search" @click="openSearch">
+          <Icon name="search" />
+        </button>
+        <RouterLink :to="{ name: 'orders' }" class="tool-link">Orders</RouterLink>
+        <template v-if="!DEMO">
+          <RouterLink v-if="!auth.user" :to="{ name: 'login' }" class="tool-link">Log in</RouterLink>
+          <RouterLink v-else :to="{ name: 'settings' }" class="tool-link">{{ auth.user.name }}</RouterLink>
+        </template>
+        <button class="square theme" :aria-label="theme === 'dark' ? 'Use the light theme' : 'Use the dark theme'" @click="switchTheme">
+          <Icon :name="theme === 'dark' ? 'sun' : 'moon'" />
+        </button>
+        <button class="cart" :aria-label="`Cart, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}, ${money(cart.total)}`" @click="cart.open = true">
+          <Icon name="cart" />
+          <span class="cart-sum" aria-hidden="true">{{ money(cart.total) }}</span>
+          <span v-if="cart.count" :key="cart.count" class="count" aria-hidden="true">{{ cart.count }}</span>
+        </button>
+        <button class="square menu-opener" :aria-expanded="menu" aria-controls="phone-menu" :aria-label="menu ? 'Close the menu' : 'Menu'" @click="menu = !menu">
+          <Icon :name="menu ? 'close' : 'menu'" />
+        </button>
+      </div>
     </div>
 
-    <nav v-if="open" id="phone-menu" class="phone wide" aria-label="Menu" @click="closeOnLink">
-      <div>
-        <RouterLink v-for="page in pages" :key="page.name" :to="{ name: page.name }">{{ page.text }}</RouterLink>
-        <RouterLink to="/contact">Contact</RouterLink>
-      </div>
-      <div>
-        <h2>Categories</h2>
-        <RouterLink v-for="category in categories" :key="category" :to="{ name: 'categoryProducts', params: { cat: category } }">{{
-          label(category)
-        }}</RouterLink>
-      </div>
-      <div class="phone-account">
-        <RouterLink v-if="!user" :to="{ name: 'login' }">Login</RouterLink>
-        <template v-else>
-          <p>Welcome back, {{ user.name }}</p>
-          <RouterLink to="/mypanel">My panel</RouterLink>
-          <RouterLink v-if="!DEMO" to="/settings">Settings</RouterLink>
-          <button class="logout-btn" @click="auth.logout()">Log out</button>
-        </template>
-      </div>
+    <nav class="departments wide" aria-label="Departments">
+      <RouterLink :to="{ name: 'products' }" :class="{ here: route.name === 'products' && !route.query.category }">All products</RouterLink>
+      <RouterLink
+        v-for="category in categories"
+        :key="category"
+        :to="{ name: 'products', query: { category } }"
+        :class="{ here: here === category }"
+        :aria-current="here === category ? 'page' : undefined"
+        >{{ label(category) }}</RouterLink
+      >
+    </nav>
+
+    <div v-show="searching" id="search-below" class="below wide"><SearchField ref="field" @done="searching = false" /></div>
+
+    <nav v-if="menu" id="phone-menu" class="phone wide" aria-label="Menu" @click="closeOnLink" @keydown.esc="menu = false">
+      <RouterLink :to="{ name: 'products' }">All products</RouterLink>
+      <RouterLink v-for="category in categories" :key="category" class="inner" :to="{ name: 'products', query: { category } }">{{ label(category) }}</RouterLink>
+      <RouterLink :to="{ name: 'orders' }">Orders</RouterLink>
+      <template v-if="!DEMO">
+        <RouterLink v-if="!auth.user" :to="{ name: 'login' }">Log in</RouterLink>
+        <RouterLink v-else :to="{ name: 'settings' }">Settings of {{ auth.user.name }}</RouterLink>
+      </template>
+      <RouterLink :to="{ name: 'help' }">Help</RouterLink>
+      <RouterLink :to="{ name: 'about' }">About</RouterLink>
     </nav>
   </header>
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
-import { RouterLink } from "vue-router";
+import { computed, nextTick, ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import Icon from "@/components/Icon.vue";
+import SearchField from "@/components/SearchField.vue";
 import { useAuthStore } from "@/stores/auth";
 import { useCart } from "@/stores/cart";
-import { DEMO, label } from "@/api";
+import { switchTheme, theme } from "@/theme";
+import { DEMO, label, money } from "@/api";
 
 defineProps({ categories: { type: Array, required: true } });
 
-const pages = [
-  { name: "home", text: "Home" },
-  { name: "about", text: "About us" },
-  { name: "support", text: "Support" },
-  { name: "help", text: "Help" },
-];
-
+const route = useRoute();
 const auth = useAuthStore();
 const cart = useCart();
-const user = computed(() => auth.user);
-const open = ref(false);
+const menu = ref(false);
+const searching = ref(false);
+const field = ref(null);
+const here = computed(() => (route.name === "products" ? route.query.category : cart.department));
+
+async function openSearch() {
+  searching.value = !searching.value;
+  menu.value = false;
+  await nextTick();
+  if (searching.value) field.value.focus();
+}
 
 function closeOnLink(event) {
-  if (event.target.closest("a, button")) open.value = false;
+  if (event.target.closest("a")) menu.value = false;
 }
+
+watch(menu, (open) => open && (searching.value = false));
+watch(() => route.path, () => (menu.value = false));
 </script>
 
 <style scoped>
@@ -88,142 +103,163 @@ function closeOnLink(event) {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #000;
-  color: #fff;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
 }
-.bar-row {
+.row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: clamp(12px, 3vw, 40px);
   height: var(--bar);
-}
-.bar :focus-visible {
-  outline-color: #facc15;
-}
-.bar a {
-  color: inherit;
-  text-decoration: none;
 }
 .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-right: auto;
-  font-size: 1.75rem;
+  gap: 10px;
+  font-size: 1.375rem;
+  font-weight: 850;
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
 }
-.logo:hover,
-.nav-link:hover,
-.cart:hover,
-.bar a.router-link-exact-active:not(.logo) {
-  color: #facc15;
+.in-bar {
+  flex: 1;
+  max-width: 720px;
 }
-.desktop {
+.tools {
   display: flex;
   align-items: center;
+  gap: 4px;
+  margin-left: auto;
 }
-.nav-link {
-  padding: 10px 12px;
-  font-size: 0.9375rem;
-  font-weight: 500;
+.tool-link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  max-width: 180px;
+  padding: 0 12px;
+  font-weight: 600;
 }
-.divider {
-  height: 20px;
-  margin: 0 8px;
-  border-left: 1px solid #737373;
+.tool-link:hover,
+.square:hover,
+.cart:hover {
+  color: var(--red-text);
 }
-.account {
-  position: relative;
-}
-.account-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  display: none;
-  min-width: 160px;
-  padding: 6px;
-  border: 1px solid #525252;
-  background: #1c1c1c;
-}
-.account:hover .account-menu,
-.account:focus-within .account-menu {
-  display: block;
-}
-.account-menu a,
-.account-menu button {
-  display: block;
-  width: 100%;
-  padding: 10px 12px;
-  text-align: left;
-}
-.account-menu a:hover,
-.account-menu button:hover {
-  background: #333;
+.tool-link.router-link-active,
+.departments a.here {
+  box-shadow: inset 0 -4px 0 var(--red);
 }
 .cart {
   position: relative;
-  padding: 8px;
-  font-size: 1.5rem;
-  line-height: 1;
-}
-.badge {
-  position: absolute;
-  top: -3px;
-  right: -7px;
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: #facc15;
-  color: #000;
-  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
   font-weight: 700;
-  line-height: 22px;
-  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.hamburger {
-  display: none;
-  width: 44px;
-  height: 44px;
-  font-size: 1.5rem;
-}
-.phone {
+.count {
   position: absolute;
-  top: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  max-height: calc(100vh - var(--bar));
-  padding-top: 8px;
-  padding-bottom: 20px;
-  overflow-y: auto;
-  border-top: 1px solid #404040;
-  background: #000;
+  right: calc(100% - 42px);
+  top: 2px;
+  min-width: 20px;
+  padding: 0 5px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+  animation: arrive 0.25s ease-out;
 }
-.phone h2 {
-  margin: 10px 0 2px;
-  font-size: 0.875rem;
-  color: #a3a3a3;
+@keyframes arrive {
+  from {
+    transform: scale(1.7);
+  }
 }
-.phone a,
-.phone button {
-  display: block;
-  padding: 10px 0;
+.departments {
+  display: flex;
+  gap: 4px 28px;
 }
-.phone-account {
-  grid-column: 1 / -1;
-  padding-top: 12px;
-  border-top: 1px solid #404040;
+.departments a {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.departments a:hover {
+  color: var(--red-text);
+}
+.search-opener,
+.menu-opener,
+.below,
+.phone {
+  display: none;
 }
 @media (max-width: 860px) {
-  .desktop {
+  .in-bar,
+  .departments,
+  .tool-link,
+  .cart-sum {
     display: none;
   }
-  .hamburger {
+  .row {
+    gap: 4px;
+    padding-right: 4px;
+  }
+  .bar {
+    --bar: 60px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .search-opener,
+  .menu-opener {
+    display: grid;
+  }
+  .square,
+  .cart {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .count {
+    right: 3px;
+  }
+  .below {
     display: block;
+    padding-bottom: 12px;
+  }
+  .phone {
+    display: grid;
+    max-height: calc(100dvh - 60px);
+    padding-bottom: 20px;
+    overflow-y: auto;
+  }
+  .phone a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    border-top: 1px solid var(--line);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .phone .inner {
+    min-height: 44px;
+    padding-left: 18px;
+    border: 0;
+    font-size: 1rem;
+    font-weight: 500;
   }
 }
-@media (min-width: 861px) {
-  .phone {
-    display: none;
+@media (max-width: 350px) {
+  .logo {
+    gap: 8px;
+    font-size: 1rem;
+  }
+  .square,
+  .cart {
+    width: 40px;
   }
 }
 </style>

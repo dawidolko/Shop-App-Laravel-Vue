@@ -1,92 +1,20 @@
+<!-- The contact form. The public demo has no such page, because it keeps no personal data. -->
 <template>
-  <div class="page-container">
-    <h1 class="page-title">Contact</h1>
-    <p v-if="DEMO">
-      The contact and newsletter forms are off in the demo, because it keeps no personal data. Questions about the project
-      are welcome on
-      <a class="link" href="https://github.com/dawidolko/Shop-App-Laravel-Vue/issues" target="_blank" rel="noopener"
-        >GitHub</a
-      >.
-    </p>
-    <div v-if="!DEMO" class="form-section">
-      <h2>Subscribe</h2>
-      <p>Get special offers and VIP treatment:</p>
-      <form @submit.prevent="submitSubscribe">
-        <input
-          type="text"
-          placeholder="Enter e-mail"
-          aria-label="Enter e-mail"
-          v-model="subscribeEmail"
-          class="input-field" />
-        <button type="submit" class="btn">Subscribe</button>
-      </form>
-    </div>
-    <div v-if="!DEMO" class="form-section">
-      <h2>Contact Us</h2>
-      <p>Send us a message for any inquiries:</p>
-      <form @submit.prevent="submitContact">
-        <input
-          type="text"
-          placeholder="Name"
-          aria-label="Name"
-          v-model="contactForm.name"
-          class="input-field"
-          required />
-        <input
-          type="text"
-          placeholder="Email"
-          aria-label="Email"
-          v-model="contactForm.email"
-          class="input-field"
-          required />
-        <input
-          type="text"
-          placeholder="Subject"
-          aria-label="Subject"
-          v-model="contactForm.subject"
-          class="input-field"
-          required />
-        <input
-          type="text"
-          placeholder="Message"
-          aria-label="Message"
-          v-model="contactForm.message"
-          class="input-field"
-          required />
-        <button type="submit" class="btn">Send</button>
-      </form>
-    </div>
+  <div class="wide text-page">
+    <h1>Contact</h1>
+    <form class="fields" @submit.prevent="submitContact">
+      <Field v-model="contactForm.name" text="Name" autocomplete="name" required />
+      <Field v-model="contactForm.email" text="E-mail" type="email" autocomplete="email" required />
+      <Field v-model="contactForm.subject" text="Subject" required />
+      <Field v-model="contactForm.message" text="Message" long required />
+      <button class="btn">Send the message</button>
+    </form>
   </div>
 </template>
 
 <script setup>
+import Field from "@/components/Field.vue";
 import useForms from "@/forms";
-import { DEMO } from "@/api";
 
-const { subscribeEmail, contactForm, submitSubscribe, submitContact } = useForms();
+const { contactForm, submitContact } = useForms();
 </script>
-
-<style scoped>
-.page-container {
-  max-width: 860px;
-}
-.form-section {
-  margin-bottom: 40px;
-}
-.form-section h2 {
-  font-size: 1.375rem;
-  margin-bottom: 10px;
-}
-.form-section p {
-  font-size: 1.1rem;
-  margin-bottom: 15px;
-}
-.input-field {
-  width: 100%;
-  padding: 10px;
-  font-size: 1em;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  margin-bottom: 10px;
-}
-</style>

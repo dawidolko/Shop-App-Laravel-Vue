@@ -1,132 +1,290 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+/*
+ * main.css: the look of the shop, on top of the Tailwind reset. The idea is a shop shelf: things stand on one line
+ * against one wall, and every price is a label on the edge of the shelf. Square corners, one wide heavy face, black,
+ * white and one red. Each colour has a light and a dark value; the wall keeps a middle tone in the dark, because black
+ * things have to stay visible on it.
+ */
+@tailwind base;
 
 @layer base {
   :root {
-    --bar: 64px;
+    color-scheme: light dark;
+    --page: light-dark(#ffffff, #17191c);
+    --raised: light-dark(#ffffff, #202327);
+    --quiet: light-dark(#f1f3f5, #202327);
+    --ink: light-dark(#14171a, #f3f5f6);
+    --soft: light-dark(#535c64, #b0b8bf);
+    --line: light-dark(#d6dbdf, #3a4046);
+    --edge: light-dark(#77818a, #87919a);
+    --wall: light-dark(#e4e8eb, #555f67);
+    --rail: light-dark(#14171a, #a7b1b9);
+    --red: #c8102e;
+    --red-deep: #a00c24;
+    --red-text: light-dark(#c8102e, #ff8a96);
+    --good: light-dark(#1b6b3a, #7fd49d);
+    --bar: 68px;
+    --side: clamp(16px, 3vw, 48px);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  html {
+    scroll-padding-top: calc(var(--bar) + 60px);
   }
   body {
-    @apply font-[Poppins] text-gray-900;
-    font-size: 16px;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 1rem/1.55 "Archivo Variable", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   h1,
   h2,
-  h3,
-  h4 {
-    font-family: Poppins, sans-serif;
-    font-weight: 600;
+  h3 {
+    margin: 0;
+    font-stretch: 118%;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  h1 {
+    font-size: clamp(1.875rem, 1.3rem + 2.4vw, 3.25rem);
+  }
+  h2 {
+    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+  }
+  h3 {
+    font-size: 1.0625rem;
+    line-height: 1.25;
+  }
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
   :focus-visible {
-    outline: 3px solid #0056b3;
-    outline-offset: 2px;
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
   }
-}
-
-@layer components {
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="search"],
-  input[type="tel"],
-  input[type="url"],
-  textarea {
-    @apply block w-full rounded-md border-0 p-2 text-slate-900 ring-1 ring-inset ring-slate-500 placeholder:text-slate-500 bg-white;
-  }
-  label {
-    @apply block text-sm font-medium leading-6 text-slate-900 first-letter:capitalize;
-  }
-  .wide {
+  input:where([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="number"]),
+  textarea,
+  select {
     width: 100%;
-    max-width: 1440px;
-    margin: 0 auto;
-    padding-left: 24px;
-    padding-right: 24px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--edge);
+    border-radius: 0;
+    background: var(--raised);
+    color: var(--ink);
+    font: inherit;
   }
-  .page-title {
-    font-size: 1.875rem;
-    line-height: 1.25;
-    margin: 0 0 20px;
-    overflow-wrap: anywhere;
+  textarea {
+    padding: 12px 14px;
   }
-  .link {
-    color: #0b5ed7;
-    text-decoration: underline;
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--soft);
+    opacity: 1;
   }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 24px;
-    border-radius: 5px;
-    background: #000;
+  input[type="radio"],
+  input[type="checkbox"] {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--red);
+  }
+  ::selection {
+    background: var(--red);
     color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .btn:hover {
-    background: #333;
-  }
-  .btn-accent {
-    background: #facc15;
-    color: #000;
-  }
-  .btn-accent:hover {
-    background: #eab308;
-  }
-  .btn:disabled {
-    background: #595959;
-    cursor: default;
-  }
-  .stepper {
-    display: inline-flex;
-    border: 1px solid #767676;
-    border-radius: 5px;
-  }
-  .stepper button {
-    width: 40px;
-    min-height: 40px;
-    font-size: 1.25rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .stepper button:hover:not(:disabled) {
-    background: #f1f1f1;
-  }
-  .stepper button:disabled {
-    color: #a3a3a3;
-    cursor: default;
-  }
-  .stepper input {
-    width: 48px;
-    text-align: center;
-    border: 0;
-    border-left: 1px solid #d4d4d4;
-    border-right: 1px solid #d4d4d4;
-    appearance: textfield;
-  }
-  .stepper input::-webkit-inner-spin-button {
-    appearance: none;
-  }
-  .old-price {
-    color: #595959;
-    font-weight: 400;
-    text-decoration: line-through;
   }
 }
 
-@media (max-width: 640px) {
-  .wide {
-    padding-left: 16px;
-    padding-right: 16px;
+.wide {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: var(--side);
+}
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--red-text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.link:hover {
+  color: var(--red-text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  font-stretch: 108%;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.btn:hover {
+  background: var(--red-deep);
+}
+.btn:disabled {
+  background: var(--edge);
+  color: light-dark(#fff, #14171a);
+}
+.btn-plain {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.btn-plain:hover {
+  background: var(--ink);
+  color: var(--page);
+}
+.text-button {
+  min-height: 32px;
+  padding: 2px 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.text-button:hover {
+  color: var(--red-text);
+}
+.square {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  color: inherit;
+}
+
+/* The list of a select drawn by the page where the browser allows it; elsewhere the system draws its own. */
+@supports (appearance: base-select) {
+  .picker,
+  .picker::picker(select) {
+    appearance: base-select;
+  }
+  .picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .picker::picker-icon {
+    transition: rotate 0.15s;
+  }
+  .picker:open::picker-icon {
+    rotate: 180deg;
+  }
+  .picker::picker(select) {
+    margin-top: 4px;
+    padding: 6px;
+    border: 1px solid var(--edge);
+    background: var(--raised);
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.22);
+  }
+  .picker option {
+    min-height: 42px;
+    padding: 8px 12px;
+    color: var(--ink);
+  }
+  .picker option:is(:hover, :focus-visible) {
+    background: var(--quiet);
+  }
+  .picker option:checked {
+    font-weight: 700;
+  }
+  .picker option::checkmark {
+    color: var(--red-text);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Pages of text and pages with one form. */
+.text-page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 20px clamp(28px, 6vw, 110px);
+  padding-block: clamp(20px, 2.4vw, 32px) clamp(40px, 5vw, 72px);
+}
+.text-page > div,
+.text-page > form {
+  display: grid;
+  gap: 16px;
+  max-width: 66ch;
+}
+.text-page h2 {
+  margin-top: 14px;
+  font-size: 1.25rem;
+}
+.text-page > div > h2:first-child {
+  margin-top: 4px;
+}
+.fields {
+  display: grid;
+  gap: 14px;
+}
+.fields label,
+.fields .field {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.fields .btn {
+  justify-self: start;
+}
+.field-error {
+  color: var(--red-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .text-page {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

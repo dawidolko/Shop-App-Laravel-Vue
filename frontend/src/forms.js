@@ -30,8 +30,8 @@ export default function useForms() {
     subscribeEmail,
     contactForm,
     submitSubscribe: () =>
-      send("/subscribe", { email: subscribeEmail.value }, "You must be logged in to subscribe", "Subscribed successfully!", () => (subscribeEmail.value = "")),
+      send("/subscribe", { email: subscribeEmail.value }, "Log in to subscribe.", "You are on the list.", () => (subscribeEmail.value = "")),
     submitContact: () =>
-      send("/contact", contactForm.value, "You must be logged in to send contact form", "Message sent successfully!", () => (contactForm.value = empty())),
+      send("/contact", contactForm.value, "Log in to send a message.", "The message is sent.", () => (contactForm.value = empty())),
   };
 }
