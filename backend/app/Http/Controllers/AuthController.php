@@ -44,8 +44,9 @@ class AuthController extends Controller
 
     public function updateUser(UpdateUserRequest $request)
     {
+        $fields = $request->validated();
         $user = $request->user();
-        $user->update(array_filter(Arr::only($request->validated(), ['name', 'password'])));
+        $user->update(Arr::only($fields, isset($fields['password'], $fields['current_password']) ? ['name', 'password'] : ['name']));
         if ($user->wasChanged('password')) {
             $user->tokens()->whereKeyNot($user->currentAccessToken()->getKey())->delete();
         }

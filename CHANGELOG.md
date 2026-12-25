@@ -17,6 +17,7 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 - A cart filled before signing in moves to the account.
 - Fonts, icons and the banner come from the application, not from other servers. The banner has a new photo with a known licence.
 - The pages call the API on their own address, or on the one in `VITE_API_URL`.
+- A new password made of spaces only is refused. It was saved without asking for the current one.
 
 ### Removed
 - A foreign API key from the Docker manual.
