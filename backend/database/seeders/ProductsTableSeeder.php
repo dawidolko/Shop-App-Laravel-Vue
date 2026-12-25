@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-/** The 30 made-up products. The public demo shows free pictures instead (CREDITS.md), one for each product. */
+/** The 30 made-up products. The public demo shows free pictures instead (CREDITS.md): the thing cut out for the shelf and its whole photo. */
 class ProductsTableSeeder extends Seeder
 {
     public function run(): void
@@ -494,7 +494,7 @@ class ProductsTableSeeder extends Seeder
         foreach ($products as $product) {
             if (config('demo.enabled')) {
                 $product['thumbnail'] = "/products/{$product['id']}.webp";
-                $product['images'] = [$product['thumbnail']];
+                $product['images'] = [$product['thumbnail'], "/products/{$product['id']}-photo.webp"];
             }
             DB::table('products')->insert([
                 'id' => $product['id'],

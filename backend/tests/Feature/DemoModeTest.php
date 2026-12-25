@@ -74,10 +74,16 @@ class DemoModeTest extends TestCase
 
     public function test_the_demo_shows_only_the_free_pictures(): void
     {
+        $credits = file_get_contents(base_path('../CREDITS.md'));
+        $shown = json_decode(file_get_contents(base_path('../frontend/src/pictures.json')), true);
         foreach (Product::all() as $product) {
-            $this->assertSame([$product->thumbnail], $product->images);
-            $this->assertStringStartsWith('/products/', $product->thumbnail);
-            $this->assertFileExists(base_path('../frontend/public'.$product->thumbnail));
+            $this->assertSame(["/products/$product->id.webp", "/products/$product->id-photo.webp"], $product->images);
+            $this->assertSame($product->images[0], $product->thumbnail);
+            $this->assertNotEmpty($shown[$product->id]['author']);
+            foreach ($product->images as $path) {
+                $this->assertFileExists(base_path('../frontend/public'.$path));
+                $this->assertStringContainsString('`'.ltrim($path, '/').'`', $credits);
+            }
         }
     }
 
