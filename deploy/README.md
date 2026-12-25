@@ -39,7 +39,7 @@ sudo deploy/release.sh origin/main
 `DEMO_MODE=true` turns on `App\Http\Middleware\DemoMode` (settings in `backend/config/demo.php`), and the pages are built with `VITE_DEMO=true`:
 
 - Registration, signing in with an address, the account settings, the checkout with an address and a card, the newsletter and the contact form are off, in the pages and on the server.
-- One button makes a guest with one past order, at most 20 a day from one address. "Buy Now" makes an order in one click without any personal data; a visitor who is not signed in becomes a guest on the way.
+- The checkout is one page with the way of delivery and one button, without a field for personal data. A visitor who is not signed in becomes a guest on the way, with one past order, at most 20 guests a day from one address.
 - An order does not lower the stock, so one visitor cannot buy the shop empty for the others.
 - The product photos without a recorded source stay out of the image. The demo shows free ones, listed in `CREDITS.md`.
 - Search engines are kept out until `DEMO_INDEX=true`.

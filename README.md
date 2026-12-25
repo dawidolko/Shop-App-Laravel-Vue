@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=WTi2i2wHPt0"><img src="docs/readme/banner.webp" alt="Shop App: products from the catalogue of the shop" width="100%"></a>
+  <a href="https://www.youtube.com/watch?v=WTi2i2wHPt0"><img src="docs/readme/banner.webp" alt="Shop App: the start page with six products on one shelf, each with its price label" width="100%"></a>
 </p>
 
 # Shop-App-Laravel-Vue
@@ -26,17 +26,25 @@ Welcome to the **Shop App** repository! This full-stack e-commerce application s
 
 The application features product listing, detailed product pages, shopping cart functionality, checkout, user accounts, and seamless navigation using Vue Router. This project showcases best practices in API integration, state management, and responsive design implementation.
 
+The look has one idea: a shop shelf. Every product stands on the same line against the same wall, the shelf runs on from one product to the next, and the price sits on its edge as a label. A red label is a reduction of 15 % or more.
+
+| | |
+|---|---|
+| ![The list of products with the filters beside the shelves](docs/readme/products.webp) | ![The page of one product in the dark theme: pictures, price label, stock and delivery](docs/readme/product-dark.webp) |
+| ![The cart beside the page, with the number of pieces, the delivery and the sum](docs/readme/cart.webp) | ![The start page, the list and the checkout on a phone](docs/readme/phone.webp) |
+
 ## 📁 Repository Structure
 
 ```
 Shop-App-Laravel-Vue/
 ├── 📁 backend/                       # Laravel backend application
 │   ├── 📁 app/
-│   │   ├── 🛒 Actions/               # PlaceOrder: the basket becomes purchases
+│   │   ├── 🛒 Actions/               # PlaceOrder: the basket becomes an order
 │   │   ├── 🎮 Http/
-│   │   │   ├── Controllers/          # Product, Cart, Checkout, Purchase, Auth, Subscribe, Contact
+│   │   │   ├── Controllers/          # Product, Cart, Checkout, Order, Auth, Subscribe, Contact
 │   │   │   └── Requests/             # Validation of the requests
 │   │   ├── 📦 Models/                # Eloquent models
+│   │   ├── 🔎 Support/               # Catalogue (filters, sorting, pages) and Delivery (ways and costs)
 │   │   └── 🔧 Policies/              # Access to the cart
 │   ├── 📁 config/                    # Configuration files
 │   ├── 📁 database/
@@ -59,13 +67,17 @@ Shop-App-Laravel-Vue/
 │   └── 📖 README.md                  # Backend documentation
 ├── 📁 frontend/                      # Vue.js frontend application
 │   ├── 📁 src/
-│   │   ├── ⚛️ layouts/               # Navbar, Sidebar, MainSection, Footer
+│   │   ├── ⚛️ layouts/               # Navbar, Footer
+│   │   ├── 🧩 components/            # Shelf, price label, filters, cart drawer, forms
 │   │   ├── 📄 views/                 # Page views, Auth/ with the account pages
 │   │   ├── 🗂️ stores/                # Pinia state management
 │   │   ├── 🔀 router/                # Vue Router configuration
-│   │   ├── 🎨 assets/                # Images and styles
+│   │   ├── 🎨 assets/                # Styles
+│   │   ├── 🏷️ shelf.js               # Rules of the filters, the labels and the delivery
 │   │   ├── 💻 App.vue                # Main Vue component
 │   │   └── 🚀 main.js                # Vue entry point
+│   ├── 📁 public/                    # Pictures of the products and departments, logo
+│   ├── 📁 tests/                     # Tests of shelf.js
 │   ├── 📄 index.html                 # Main HTML file
 │   ├── 📦 package.json               # Node.js dependencies
 │   ├── 🔧 vite.config.js             # Vite configuration
@@ -230,38 +242,38 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 
 ### **🛍️ Product Catalog**
 
-- Dynamic product listing from the Laravel API
-- Browsing by category and by brand, and product search
-- Prices with the discount taken off, the same in the list, the cart and the order
-- Product grid with four, three or two columns, a search field and sorting by price or name
-- Product images, prices, and descriptions
+- A start page with one product of every department, the departments with photos, the largest reductions and a choice by budget
+- Filters by department, price, rating and brand, with the number of products beside each, and six ways to sort
+- Filters, search and sorting live in the address, so a list can be shared, reloaded and left with the back button
+- Search by name, brand, department and description while you type
+- Prices with the discount taken off, the same in the list, the cart and the order, and the price for 100 g or 100 ml where the size is known
 
 ### **📄 Product Details**
 
-- Dedicated product detail pages
-- Comprehensive product information display
-- High-quality product images
-- Add to cart functionality from detail page
+- Pictures to switch and enlarge, with their author and licence
+- Stock, the ways of delivery with their time and cost, and the rating from the sample data
+- Number of pieces up to the stock, and products of the same department close in price
 
 ### **🛒 Shopping Cart**
 
-- Add products to cart from list or detail pages
-- Real-time cart state management
-- Cart item quantity management
-- Persistent cart state across navigation: in the browser for guests, in the database for signed-in users
+- One click on a price label puts a product in the cart
+- A drawer over the open page and a page of its own, with the number of pieces, the delivery and the sum
+- A removed product can be put back
+- Kept in the browser for guests and in the database for signed-in users
 
 ### **💳 Checkout and Accounts**
 
 - Registration, login and profile update with Laravel Sanctum tokens that last 30 days; a new password needs the current one and ends the other sessions
-- Checkout in steps: shipping, invoice and payment details, each saved in its own table (a demonstration, no payment is taken). Of the card only the last four digits, the holder and the date are kept
-- Purchase history in the user panel
+- Courier or parcel point, free above a set value (`backend/config/shop.php`)
+- Checkout in steps: delivery, invoice and payment details, each saved in its own table (a demonstration, no payment is taken). Of the card only the last four digits, the holder and the date are kept
+- Order history with the products, prices and delivery of the day of the order, and "Order again"
 - Newsletter sign-up and contact form saved in the database
 
 ### **🔀 Seamless Navigation**
 
 - Vue Router for single-page application experience
-- Smooth transitions between views
-- Sidebar with categories and brands
+- Departments in the bar at the top, in a menu on a phone
+- A light and a dark theme, chosen by the system or with one button
 - Guarded routes for signed-in users and a 404 page
 - Back/forward browser support
 
@@ -312,20 +324,24 @@ The frontend retrieves its data from the Laravel API at `http://localhost:8000/a
 | `POST`   | `/api/demo/login`                | none    | A guest account, in the public demo only. |
 | `POST`   | `/api/logout`                    | sanctum | Revoke the current token.            |
 | `POST`   | `/api/user/update`               | sanctum | Update the account; a new password needs `current_password`. |
-| `GET`    | `/api/products`                  | none    | The catalogue.                       |
+| `GET`    | `/api/catalogue`                 | none    | Products by `q`, `category`, `brand[]`, `min`, `max`, `rating`, `sort`, `page` and `per_page` (at most 60), with the counts for the filters. |
+| `GET`    | `/api/delivery`                  | none    | The ways of delivery.                |
+| `GET`    | `/api/products`                  | none    | Products, all or by `ids`; every list has at most 60. |
 | `GET`    | `/api/products/categories`       | none    | Category list.                       |
 | `GET`    | `/api/products/brands/{category}`| none    | Brands within a category.            |
 | `GET`    | `/api/products/category/{slug}`  | none    | Products in a category.              |
 | `GET`    | `/api/products/brand/{brand}`    | none    | Products of a brand.                 |
 | `GET`    | `/api/products/search`           | none    | Search the catalogue.                |
 | `GET`    | `/api/products/{id}`             | none    | One product.                         |
+| `GET`    | `/api/products/{id}/related`     | none    | The same department, closest in price. |
 | `GET`    | `/api/cart`                      | sanctum | The basket.                          |
 | `POST`   | `/api/cart/add`                  | sanctum | Add a product, `quantity` pieces or one. |
 | `POST`   | `/api/cart/update-quantity`      | sanctum | Change a quantity.                   |
 | `DELETE` | `/api/cart/{id}`                 | sanctum | Remove a line.                       |
-| `POST`   | `/api/cart/buy`                  | sanctum | Turn the basket into a purchase.     |
-| `POST`   | `/api/checkout`                  | sanctum | Shipping, invoice and payment data.  |
-| `GET`    | `/api/purchases`                 | sanctum | Purchase history.                    |
+| `POST`   | `/api/cart/buy`                  | sanctum | Turn the basket into an order, with `delivery`. |
+| `POST`   | `/api/checkout`                  | sanctum | Order with `delivery`, shipping, invoice and payment data. |
+| `GET`    | `/api/orders`, `/api/orders/{id}`| sanctum | Orders of the user.                  |
+| `GET`    | `/api/purchases`                 | sanctum | Purchased products, without orders.  |
 | `POST`   | `/api/subscribe`                 | sanctum | Newsletter sign-up.                  |
 | `POST`   | `/api/contact`                   | sanctum | Contact message.                     |
 
@@ -356,19 +372,21 @@ The tables and their relations:
 
 ![Entity relationship diagram of the shop_app database](database/ERD.png)
 
+The diagram is from the first version. Since then `orders` joins the purchases of one checkout with their delivery and sum (`order_id` in `purchases` and `shipping_details`).
+
 ### **State Management Setup**
 
-Pinia is configured in the `frontend/src/stores` folder: `auth.js` (user session), `cart.js` (cart on the server or in the browser) and `message.js` (the message box).
+Pinia is configured in the `frontend/src/stores` folder: `auth.js` (user session), `cart.js` (cart on the server or in the browser, way of delivery) and `message.js` (the message box).
 
 ### **Tests**
 
-`cd backend && php artisan test` runs on SQLite in memory and needs no database server.
+`cd backend && php artisan test` runs on SQLite in memory and needs no database server. `cd frontend && npm test` checks the rules of the filters, the labels and the delivery.
 
 ## 📖 Usage Guide
 
 ### **1. Browse Products**
 
-Visit the Vue application homepage to see all products retrieved from the API. The field above them searches by name, and the list beside it sorts them.
+Visit the Vue application homepage to see all products retrieved from the API. Pick a department in the bar, or open all products and narrow them down with the filters. The field in the bar searches by name, brand, department and description.
 
 ### **2. View Product Details**
 
@@ -376,13 +394,12 @@ Click on any product to navigate to its detail page with comprehensive informati
 
 ### **3. Manage Shopping Cart**
 
-- Add items from product list or detail pages
-- Cart state persists across page navigation
-- View cart contents and manage quantities
+- Press the plus on a price label, or choose the number of pieces on the page of the product
+- Open the cart in the bar to change the pieces, take something out or check out
 
 ### **4. Backend Integration**
 
-Laravel provides core logic and stores the data (users, carts, purchases, shipping, invoice and payment details, newsletter sign-ups, contact messages) in MySQL.
+Laravel provides core logic and stores the data (users, carts, orders, shipping, invoice and payment details, newsletter sign-ups, contact messages) in MySQL.
 
 ## 📊 Project Status
 
