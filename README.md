@@ -2,10 +2,6 @@
   <a href="https://shop.dawidolko.pl/"><img src="docs/readme/share-banner.jpg" alt="Shop App: the start page with the search field and the first products, above a band with the name and shop.dawidolko.pl" width="100%"></a>
 </p>
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=WTi2i2wHPt0"><img src="docs/readme/banner.webp" alt="Shop App: the start page with six products on one shelf, each with its price label" width="100%"></a>
-</p>
-
 # Shop-App-Laravel-Vue
 
 > 🚀 **Modern E-Commerce Shop Application** - An online store with a Laravel API and a Vue.js frontend
