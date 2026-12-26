@@ -2,6 +2,7 @@
  * The one way to the Laravel API. VITE_API_URL is its address when it runs on another host; without it the requests go
  * to the same host (Vite passes them on in development). VITE_DEMO=true builds the public demo: guests instead of
  * accounts and no form for personal data.
+ * picture: Pictures under /storage come from Laravel, the free ones of the demo from the pages themselves.
  */
 export const DEMO = import.meta.env.VITE_DEMO === "true";
 
@@ -44,14 +45,12 @@ export class ApiError extends Error {
   }
 }
 
-/* Pictures under /storage come from Laravel, the free ones of the demo from the pages themselves. */
 export const picture = (path) => (path?.startsWith("/storage/") ? HOST + path : path);
 
 export const money = (amount) => Number(amount).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/* Categories and brands come as "home-decoration" or "Royal_Mirage"; people read "Home decoration" and "Royal Mirage". */
 export function label(name) {
   const words = String(name).replace(/[-_]/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);

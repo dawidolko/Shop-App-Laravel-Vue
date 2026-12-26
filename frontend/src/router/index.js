@@ -2,6 +2,8 @@
  * The pages and their titles. The public demo has no page with a form for personal data: registration and settings lead
  * elsewhere, and the checkout is the one without an address and a card. The addresses of the first version (/category,
  * /brand, /mypanel) lead to the pages that took their place.
+ * After a change of page the keyboard and the screen reader start at its content, not where the last link
+ * was.
  */
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
@@ -63,7 +65,6 @@ router.beforeEach(async (to) => {
   }
 });
 
-/* After a change of page the keyboard and the screen reader start at its content, not where the last link was. */
 router.afterEach((to, from) => {
   if (to.path !== from.path) document.title = to.meta.title ? `${to.meta.title}, ShopApp` : TITLE;
   if (from.matched.length && to.path !== from.path) document.getElementById("page")?.focus({ preventScroll: true });

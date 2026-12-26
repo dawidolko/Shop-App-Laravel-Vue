@@ -7,7 +7,9 @@ use App\Models\Purchase;
 use App\Support\Delivery;
 use Illuminate\Http\Request;
 
-/** The orders of the signed-in user, the newest first, and the ways of delivery. */
+/** The orders of the signed-in user, the newest first, and the ways of delivery.
+   show: Someone else's order answers like one that does not exist.
+   shown: "sample" marks the order a guest of the demo starts with: it is older than the guest. */
 class OrderController extends Controller
 {
     private const SHOWN = 50;
@@ -18,7 +20,6 @@ class OrderController extends Controller
             ->map(fn (Order $order) => $this->shown($order, $request));
     }
 
-    /** Someone else's order answers like one that does not exist. */
     public function show(Request $request, string $id)
     {
         return $this->shown($request->user()->orders()->with(['purchases.product', 'shipping'])->findOrFail($id), $request);
@@ -29,7 +30,6 @@ class OrderController extends Controller
         return Delivery::all();
     }
 
-    /** "sample" marks the order a guest of the demo starts with: it is older than the guest. */
     private function shown(Order $order, Request $request): array
     {
         $products = round($order->purchases->sum(fn (Purchase $line) => $line->price * $line->quantity), 2);

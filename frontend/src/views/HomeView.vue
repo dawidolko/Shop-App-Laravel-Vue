@@ -1,6 +1,7 @@
 <!--
   The start page: one thing from every department on the front shelf, the departments with their photos, the largest
   reductions and the bands of the budget. Every number comes from the catalogue.
+  FRONT: The six things at the front: one from every department, chosen for their pictures.
 -->
 <template>
   <section class="front">
@@ -61,7 +62,6 @@ import Shelf from "@/components/Shelf.vue";
 import { api, label, money } from "@/api";
 import { BANDS } from "@/shelf";
 
-/* The six things at the front: one from every department, chosen for their pictures. */
 const FRONT = [3, 10, 12, 20, 24, 29];
 
 const products = ref([]);

@@ -1,4 +1,6 @@
-<!-- The cart at the side of the page, over whatever is open. A dialog of the browser: Esc and a click beside it close it. -->
+<!-- The cart at the side of the page, over whatever is open. A dialog of the browser: Esc and a click beside it close it.
+     closed: The button that opened the drawer may be gone, as the one in a message is; then the cart in the
+     bar takes the focus. -->
 <template>
   <dialog ref="drawer" class="drawer" aria-labelledby="drawer-title" @close="closed" @click="beside">
     <div class="inside">
@@ -34,7 +36,6 @@ const route = useRoute();
 const cart = useCart();
 const drawer = ref(null);
 
-/* The button that opened the drawer may be gone, as the one in a message is; then the cart in the bar takes the focus. */
 function closed() {
   cart.open = false;
   if (document.activeElement === document.body) document.querySelector("header .cart")?.focus();

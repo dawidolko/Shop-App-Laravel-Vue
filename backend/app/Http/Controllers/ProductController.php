@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
  * The products. catalogue() answers the list page with its filters; the other
  * lists are the older addresses of the API. Every list has an end, so the size
  * of an answer does not grow with the shop.
+ * index: All products, or the ones named in ids=1,2,3: a basket kept in the browser knows only their numbers.
  */
 class ProductController extends Controller
 {
@@ -20,7 +21,6 @@ class ProductController extends Controller
         return (new Catalogue($request->query()))->answer();
     }
 
-    /** All products, or the ones named in ids=1,2,3: a basket kept in the browser knows only their numbers. */
     public function index(Request $request)
     {
         $ids = $request->query('ids');
@@ -39,7 +39,6 @@ class ProductController extends Controller
         return response()->json($product, 200);
     }
 
-    /** Others from the same department, the nearest price first. */
     public function related(Product $product)
     {
         return Product::where('category', $product->category)->whereKeyNot($product->id)->limit(Catalogue::LARGEST_PAGE)->get()

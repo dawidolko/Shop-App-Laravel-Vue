@@ -3,6 +3,8 @@
  * against one wall, and every price is a label on the edge of the shelf. Square corners, one wide heavy face, black,
  * white and one red. Each colour has a light and a dark value; the wall keeps a middle tone in the dark, because black
  * things have to stay visible on it.
+ * @supports (appearance: base-select): The list of a select drawn by the page where the browser allows it;
+ * elsewhere the system draws its own.
  */
 @tailwind base;
 
@@ -194,7 +196,6 @@
   color: inherit;
 }
 
-/* The list of a select drawn by the page where the browser allows it; elsewhere the system draws its own. */
 @supports (appearance: base-select) {
   .picker,
   .picker::picker(select) {
@@ -244,7 +245,6 @@
   }
 }
 
-/* Pages of text and pages with one form. */
 .text-page {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);

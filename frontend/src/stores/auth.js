@@ -1,4 +1,5 @@
-/* Who is signed in. The token stays in localStorage and the user is asked for once in a visit. */
+/* Who is signed in. The token stays in localStorage and the user is asked for once in a visit.
+   later: A server that is away for a moment does not sign anybody out: the next page asks again. */
 import { defineStore } from "pinia";
 import { api, DEMO } from "@/api";
 import { useCart } from "@/stores/cart";
@@ -13,7 +14,6 @@ export const useAuthStore = defineStore("authStore", {
       if (localStorage.getItem("token")) this.user = await api("/user").catch((error) => this.later(error));
       await useCart().load().catch(() => {});
     },
-    /* A server that is away for a moment does not sign anybody out: the next page asks again. */
     later(error) {
       this.asked = error.status === 401;
       return null;

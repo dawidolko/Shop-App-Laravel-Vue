@@ -2,12 +2,12 @@
 
 namespace App\Support;
 
-/** The ways of delivery from config/shop.php and what each costs for a basket. */
+/** The ways of delivery from config/shop.php and what each costs for a basket.
+   all: Every way with its key, for the pages. */
 class Delivery
 {
     public const USUAL = 'courier';
 
-    /** Every way with its key, for the pages. */
     public static function all(): array
     {
         return collect(config('shop.delivery'))->map(fn (array $way, string $key) => ['key' => $key, ...$way])->values()->all();

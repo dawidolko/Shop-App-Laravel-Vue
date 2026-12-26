@@ -8,10 +8,6 @@ use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvid
 
 class AuthServiceProvider extends ServiceProvider
 {
-    // protected $policies = [
-    //     Product::class => CartPolicy::class,
-    // ];
-
     public function boot()
     {
         $this->registerPolicies();

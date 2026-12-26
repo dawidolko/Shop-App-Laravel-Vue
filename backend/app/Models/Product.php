@@ -27,16 +27,10 @@ class Product extends Model
 
     protected $appends = ['final_price'];
 
-    /**
-     * Column casts - 'images' is stored as JSON in the database.
-     */
     protected $casts = [
         'images' => 'array',
     ];
 
-    /**
-     * Many-to-many relation with the User model (pivot table 'user_product').
-     */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_product')
@@ -44,7 +38,6 @@ class Product extends Model
                     ->withTimestamps();
     }
 
-    /** What the customer pays: the price less the discount. */
     protected function finalPrice(): Attribute
     {
         return Attribute::get(fn () => round($this->price * (1 - $this->discount_percentage / 100), 2));

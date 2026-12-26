@@ -1,4 +1,5 @@
-<!-- The filters of the list. Every change goes to the address at once; the page asks the API again from there. -->
+<!-- The filters of the list. Every change goes to the address at once; the page asks the API again from there.
+     shownBrands: The brands somebody has ticked stay in view, whatever the length of the list. -->
 <template>
   <div class="filters">
     <fieldset>
@@ -62,7 +63,6 @@ const every = ref(false);
 const wrong = ref(false);
 const set = (change) => emit("change", change);
 
-/* The brands somebody has ticked stay in view, whatever the length of the list. */
 const shownBrands = computed(() => {
   const ticked = props.brands.filter((one) => props.filters.brand.includes(one.name));
   const rest = props.brands.filter((one) => !props.filters.brand.includes(one.name));

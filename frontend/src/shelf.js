@@ -1,6 +1,12 @@
 /*
  * The small rules of the shelves, without Vue so that they can be tested: the filters of the list page and their
  * address, the price for 100 g or 100 ml, the bands of the budget and the cost of a delivery.
+ * readFilters: What the address of the list page asks for. Anything it cannot mean is left out.
+ * writeFilters: The same the other way round: only what differs from the full list, so the address stays
+ * short.
+ * unitPrice: "500 g" or "30 ml" from the name or the description, as shops show it beside the price.
+ * priceParts: 477.85 is written as a large 477 and a small 85, like on the edge of a shelf.
+ * flagged: A reduction is worth a red label from 15 percent; nearly every product has a small one.
  */
 export const ORDERS = {
   shelf: "Shelf order",
@@ -24,7 +30,6 @@ export const BANDS = [
 const one = (value) => String((Array.isArray(value) ? value[0] : value) ?? "").trim();
 const amount = (value) => (/^\d{1,7}(\.\d{1,2})?$/.test(one(value)) ? one(value) : "");
 
-/* What the address of the list page asks for. Anything it cannot mean is left out. */
 export function readFilters(query) {
   const rating = one(query.rating);
   const sort = one(query.sort);
@@ -39,7 +44,6 @@ export function readFilters(query) {
   };
 }
 
-/* The same the other way round: only what differs from the full list, so the address stays short. */
 export function writeFilters(filters) {
   const query = {};
   for (const [name, value] of Object.entries(filters)) {
@@ -57,7 +61,6 @@ export function askApi(filters, page = 1) {
   return asked.toString();
 }
 
-/* "500 g" or "30 ml" from the name or the description, as shops show it beside the price. */
 export function unitPrice(product) {
   if (!["fragrances", "skincare", "groceries"].includes(product.category)) return null;
   const found = /(\d+)\s?(ml|g)\b/.exec(`${product.title} ${product.description}`);
@@ -66,11 +69,9 @@ export function unitPrice(product) {
 
 export const deliveryCost = (way, products) => (products >= way.free_from ? 0 : way.price);
 
-/* 477.85 is written as a large 477 and a small 85, like on the edge of a shelf. */
 export function priceParts(amountDue) {
   const [whole, cents] = Number(amountDue).toFixed(2).split(".");
   return { whole: Number(whole).toLocaleString("en-US"), cents };
 }
 
-/* A reduction is worth a red label from 15 percent; nearly every product has a small one. */
 export const flagged = (product) => product.discount_percentage >= 15;

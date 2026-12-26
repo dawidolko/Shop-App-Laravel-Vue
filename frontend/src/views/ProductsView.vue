@@ -1,6 +1,9 @@
 <!--
   The list of products. The filters live in the address, so a list can be shared, reloaded and left with the back button.
   A wide screen shows them beside the shelves, a narrow one in a dialog.
+  way: The first way out when nothing fits: the same words in the whole shop, and without words one filter
+  less.
+  load: Answers can come in another order than the questions; only the last question counts.
 -->
 <template>
   <div class="wide list">
@@ -119,7 +122,6 @@ const marks = computed(() => {
   ].filter(Boolean);
 });
 
-/* The first way out when nothing fits: the same words in the whole shop, and without words one filter less. */
 const way = computed(() => {
   const { q } = filters.value;
   if (q) return { text: "Search the whole shop", to: { name: "products", query: { q } } };
@@ -129,7 +131,6 @@ const way = computed(() => {
 
 const change = (part) => router.push({ name: "products", query: writeFilters({ ...filters.value, ...part }) });
 
-/* Answers can come in another order than the questions; only the last question counts. */
 async function load(page = 1) {
   const mine = ++asked;
   loading.value = true;

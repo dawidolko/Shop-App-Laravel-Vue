@@ -13,6 +13,10 @@ use Illuminate\Database\Eloquent\Builder;
  * the query, and the order is taken from a list because it cannot be bound as a
  * value. "+ 0" beside the prices makes SQLite compare numbers: a bound value
  * reaches it as text.
+ * answer: The page of products with their number and the choices that are left for each filter.
+ * matching: Every word has to be somewhere in the product; % and _ are letters like the others.
+ * counted: Name and number of products; the filter itself is left out, so the visitor sees what else can be
+ * chosen.
  */
 class Catalogue
 {
@@ -51,7 +55,6 @@ class Catalogue
         ];
     }
 
-    /** The page of products with their number and the choices that are left for each filter. */
     public function answer(): array
     {
         $size = min(max((int) (self::number($this->asked['per_page'] ?? null) ?? self::PAGE), 1), self::LARGEST_PAGE);
@@ -71,7 +74,6 @@ class Catalogue
         ];
     }
 
-    /** At most six different words of at most a hundred characters. */
     public static function words(mixed $text): array
     {
         $words = preg_split('/\s+/u', mb_strtolower(self::text($text)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
@@ -79,7 +81,6 @@ class Catalogue
         return array_slice(array_values(array_unique($words)), 0, self::WORDS);
     }
 
-    /** Every word has to be somewhere in the product; % and _ are letters like the others. */
     public static function matching(Builder $query, array $words): Builder
     {
         foreach ($words as $word) {
@@ -106,7 +107,6 @@ class Catalogue
             ->when($filters['rating'], fn (Builder $query, float $rating) => $query->where('rating', '>=', $rating));
     }
 
-    /** Name and number of products; the filter itself is left out, so the visitor sees what else can be chosen. */
     private function counted(string $column): array
     {
         return $this->query($column)->selectRaw("$column AS name, COUNT(*) AS products")->groupBy($column)
