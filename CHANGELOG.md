@@ -2,7 +2,9 @@
 
 What changed for the people who use the project. Versions follow [SemVer](https://semver.org).
 
-## Unreleased
+## 2.0.0 (2026-12-26)
+
+A new look as a shop shelf, filters in the address, a cart drawer, orders, and a public demo.
 
 ### Added
 - Filters by department, price, rating and brand that stay in the address, with the number of products beside each, and sorting by reduction and rating.
@@ -45,6 +47,10 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 - Categories, brands, pictures and questions work with the keyboard, and the pages no longer start under the menu.
 - The product OPPO F19 pointed to a picture that does not exist.
 
+**Live demo:** https://shop.dawidolko.pl
+
+**Full changelog:** https://github.com/dawidolko/Shop-App-Laravel-Vue/compare/ver1.1...v2.0.0
+
 ## 1.1 (2026-12-07)
 
 The shop moves its backend to Laravel 12, replaces watermarked photos and gets the shared accessibility panel.
@@ -66,7 +72,7 @@ The shop moves its backend to Laravel 12, replaces watermarked photos and gets t
 - Vulnerable dependencies updated and the backend moved to Laravel 12.
 - Watermarked stock product photos replaced with placeholders.
 
-**Live demo:** https://www.youtube.com/watch?v=WTi2i2wHPt0 (video)
+**Live demo:** https://shop.dawidolko.pl (the current version)
 
 **Full changelog:** https://github.com/dawidolko/Shop-App-Laravel-Vue/compare/ver1.0...ver1.1
 
@@ -87,6 +93,6 @@ First release of Shop App, an online store built with Laravel and Vue on a ready
 ### Fixed
 - Frontend-backend proxy configuration.
 
-**Live demo:** https://www.youtube.com/watch?v=WTi2i2wHPt0 (video)
+**Live demo:** https://shop.dawidolko.pl (the current version)
 
 **Full changelog:** https://github.com/dawidolko/Shop-App-Laravel-Vue/commits/ver1.0

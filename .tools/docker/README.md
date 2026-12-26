@@ -161,7 +161,7 @@ start.bat           # Windows
 ### Backend (Laravel):
 
 - [Backend README](../../backend/README.md) - API documentation
-- Framework: Laravel 11.x
+- Framework: Laravel 12.x
 - Database: MySQL with migrations
 - Authentication: Laravel Sanctum
 

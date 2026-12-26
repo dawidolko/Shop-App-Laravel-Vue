@@ -14,7 +14,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**Video:** [youtube.com/watch?v=WTi2i2wHPt0](https://www.youtube.com/watch?v=WTi2i2wHPt0) · **Documentation:** [PDF](docs/Documentation.pdf) · [DOCX](docs/Documentation.docx)
+**Live demo:** [shop.dawidolko.pl](https://shop.dawidolko.pl) · **Documentation:** [PDF](docs/Documentation.pdf) · [DOCX](docs/Documentation.docx)
 
 ## 📋 Description
 
@@ -215,7 +215,7 @@ A Docker setup (API on port 8000, frontend on 5173, MySQL on 3307, phpMyAdmin on
 
 ### **External Services:**
 
-- None at run time. The product data originally came from a mock API at [run.mocky.io](https://run.mocky.io/v3/3266bd9d-30b5-4ace-bc63-71e411028060); it is now in `ProductsTableSeeder.php`
+- None at run time. The product data originally came from a mock API at run.mocky.io, which no longer answers; it is now in `ProductsTableSeeder.php`
 
 ### **Recommended Extensions:**
 
@@ -403,7 +403,9 @@ Laravel provides core logic and stores the data (users, carts, orders, shipping,
 
 ## 🎬 Demo
 
-[![Watch the demo of the shop on YouTube](https://img.youtube.com/vi/WTi2i2wHPt0/hqdefault.jpg)](https://www.youtube.com/watch?v=WTi2i2wHPt0)
+The shop runs at [shop.dawidolko.pl](https://shop.dawidolko.pl): an order needs no personal data, and everything is reset every night. The video shows another project of mine, [Shop-Vue-Firestore-Demo](https://github.com/dawidolko/Shop-Vue-Firestore-Demo), a shop in Vue with its data in Firestore.
+
+[![Watch the demo of the Firestore shop on YouTube](https://img.youtube.com/vi/WTi2i2wHPt0/hqdefault.jpg)](https://www.youtube.com/watch?v=WTi2i2wHPt0)
 
 ## 🤝 Contributing
 
